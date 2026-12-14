@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { IconButton } from "./icon-button";
+import { Button } from "./button";
 
 export const Drawer = D.Root;
 export const DrawerTrigger = D.Trigger;
@@ -32,7 +32,7 @@ export function DrawerContent({ side, className, children, closeLabel = "Close",
       <D.Content aria-describedby={undefined} className={cn(drawerVariants({ side }), className)} {...props}>
         {children}
         <D.Close asChild>
-          <IconButton label={closeLabel} className="absolute right-2 top-2"><X /></IconButton>
+          <Button variant="ghost" size="icon" aria-label={closeLabel} className="absolute right-2 top-2"><X /></Button>
         </D.Close>
       </D.Content>
     </D.Portal>

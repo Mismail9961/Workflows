@@ -16,3 +16,6 @@
 - **Product name "Automate"** is a placeholder, set in `components/layout/brand.tsx`.
 - **Dashboard states are previewable** with `/dashboard?state=data|empty|loading|error`. Default is empty because no runs exist yet; "data" is labelled "Sample data". Remove when step 6 provides real data.
 - **Phone navigation is a bottom tab bar** (4 tabs + "More" sheet). The hamburger menu was removed.
+- **The editor is a full-screen route outside the app shell** (`/editor/[id]`), lazy-loaded. Until step 5 the canvas is a static preview (no React Flow). Side panels become bottom sheets below 1024px.
+- **Modal and drawer close buttons have no tooltip**, because a tooltip opened by autofocus swallowed the first Escape press.
+- **Live tests always ask for confirmation** and are labelled LIVE; mock results are labelled MOCK.
