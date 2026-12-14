@@ -14,3 +14,5 @@
 - **Platform components are presentational** (`components/platform`), with no data, until their steps.
 - **Added UI dependencies:** Radix tabs, tooltip, checkbox, switch, select, avatar, toast, and `cmdk`.
 - **Product name "Automate"** is a placeholder, set in `components/layout/brand.tsx`.
+- **Dashboard states are previewable** with `/dashboard?state=data|empty|loading|error`. Default is empty because no runs exist yet; "data" is labelled "Sample data". Remove when step 6 provides real data.
+- **Phone navigation is a bottom tab bar** (4 tabs + "More" sheet). The hamburger menu was removed.

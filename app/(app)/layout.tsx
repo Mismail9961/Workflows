@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BottomTabs } from "@/components/layout/bottom-tabs";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 
@@ -12,8 +13,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="md:pl-sidebar">
         <Topbar />
-        <main id="content">{children}</main>
+        <main id="content" className="pb-20 md:pb-0">{children}</main>
       </div>
+      <BottomTabs />
     </>
   );
 }

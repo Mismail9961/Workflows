@@ -10,7 +10,7 @@ export function WorkspaceSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" aria-label="Switch workspace">
-          My workspace
+          <span className="max-w-32 truncate sm:max-w-48">My workspace</span>
           <ChevronsUpDown aria-hidden />
         </Button>
       </DropdownMenuTrigger>

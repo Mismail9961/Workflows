@@ -1,19 +1,23 @@
-import { Blocks } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/empty-state";
+import Link from "next/link";
+import { DashboardView, type DashboardState } from "@/components/dashboard/dashboard-view";
 import { PageShell } from "@/components/layout/page-shell";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function DashboardPage() {
+const STATES: DashboardState[] = ["data", "empty", "loading", "error"];
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
+  const { state } = await searchParams;
+  const view = STATES.find((s) => s === state) ?? "empty";
   return (
-    <PageShell title="Dashboard" description="An overview of your automations.">
-      <EmptyState
-        icon={Blocks}
-        title="No automations yet"
-        description="Describe what you want to automate and we will build it with you."
-        action={{ href: "/create", label: "Create automation" }}
-      />
+    <PageShell
+      title="Dashboard"
+      description="An overview of your automations."
+      action={view !== "empty" && <Button asChild><Link href="/create">Create automation</Link></Button>}
+    >
+      <DashboardView state={view} />
     </PageShell>
   );
 }
