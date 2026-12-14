@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens. Colors are HSL channels; tailwind.config.ts maps them to class names. */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 4%;
+    --surface: 0 0% 98%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 32%;
+    --border: 0 0% 89%;
+    --primary: 0 0% 4%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 0 0% 4%;
+
+    /* Status accents only. Each is at least 4.5:1 on white. */
+    --success: 142 72% 27%;
+    --warning: 26 90% 34%;
+    --danger: 0 74% 40%;
+    --info: 224 76% 44%;
+
+    --radius: 0.375rem;
+    --sidebar-width: 15rem;
+    --topbar-height: 3.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+    outline-style: solid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
