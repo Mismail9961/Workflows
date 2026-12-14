@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Create your account" };
 export default function SignupPage() {
   return (
     <>
-      <h1 className="text-xl font-semibold">Create your account</h1>
+      <h1 className="text-2xl font-semibold">Create your account</h1>
       <p className="mt-2 text-muted-foreground">Accounts are not available yet.</p>
       <Button asChild variant="outline" className="mt-6">
         <Link href="/dashboard">Preview the app</Link>

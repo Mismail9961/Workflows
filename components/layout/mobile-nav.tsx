@@ -3,27 +3,27 @@
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { Brand } from "./brand";
 import { SidebarNav } from "./sidebar-nav";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild>
         <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
           <Menu />
         </Button>
-      </SheetTrigger>
-      <SheetContent>
+      </DrawerTrigger>
+      <DrawerContent side="left" closeLabel="Close menu">
         <div className="flex h-topbar items-center border-b px-6">
-          <SheetTitle>
+          <DrawerTitle>
             <Brand />
-          </SheetTitle>
+          </DrawerTitle>
         </div>
         <SidebarNav onNavigate={() => setOpen(false)} />
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }

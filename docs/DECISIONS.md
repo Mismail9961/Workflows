@@ -9,5 +9,8 @@
   database and CRM nodes. Those use webhook or schedule triggers and HTTP requests instead.
 - **Pinned versions:** TypeScript 5.9 and ESLint 9, because Next's lint plugins may lag behind
   the newest majors. Tailwind 3.4, so tokens can live in `tailwind.config.ts`.
-- **Light theme only.** A dark theme was not requested.
+- **Light and dark themes.** Requested with the design-system work. Class-based override (`.dark`/`.light` on `<html>`), otherwise the system setting.
+- **Design tokens live in `design-system/tokens.json`.** `pnpm tokens` generates `tokens.css`; the Tailwind preset reads the JSON. `tokens.test.ts` checks contrast in both themes.
+- **Platform components are presentational** (`components/platform`), with no data, until their steps.
+- **Added UI dependencies:** Radix tabs, tooltip, checkbox, switch, select, avatar, toast, and `cmdk`.
 - **Product name "Automate"** is a placeholder, set in `components/layout/brand.tsx`.

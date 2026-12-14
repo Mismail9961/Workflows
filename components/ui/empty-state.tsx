@@ -1,15 +1,18 @@
-import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Button } from "./button";
 
 type EmptyStateProps = {
   icon: LucideIcon;
   title: string;
   description: string;
   action?: { href: string; label: string };
+  children?: ReactNode;
 };
 
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+/** Always point to a next step. */
+export function EmptyState({ icon: Icon, title, description, action, children }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center rounded-lg border border-dashed px-6 py-16 text-center">
       <Icon className="mb-4 size-6 text-muted-foreground" aria-hidden />
@@ -20,6 +23,7 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
           <Link href={action.href}>{action.label}</Link>
         </Button>
       )}
+      {children}
     </div>
   );
 }

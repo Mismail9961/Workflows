@@ -19,7 +19,7 @@ export default function LandingPage() {
       </header>
       <main>
         <section className="py-24">
-          <h1 className="max-w-2xl text-2xl font-semibold">Describe the task. Get an automation you can see and control.</h1>
+          <h1 className="max-w-2xl text-4xl font-semibold">Describe the task. Get an automation you can see and control.</h1>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">
             Connect your apps, review each step, and publish only when you are ready.
           </p>
