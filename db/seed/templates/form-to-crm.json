@@ -1,0 +1,29 @@
+{
+  "slug": "form-to-crm",
+  "name": "Form to contact list",
+  "description": "Check a form submission, create a contact and tell the team.",
+  "category": "Sales",
+  "requiredConnections": [
+    "http",
+    "slack"
+  ],
+  "sideEffects": "Creates a contact in your CRM and posts to Slack.",
+  "estimatedUsage": "2 app actions per submission.",
+  "graph": {
+    "schemaVersion": "1.0",
+    "name": "Form to contact list",
+    "trigger": { "nodeId": "step-1" },
+    "nodes": [
+      {"id": "step-1", "type": "trigger.webhook", "typeVersion": 1, "position": {"x": 0, "y": 0}, "config": {}},
+      {"id": "step-2", "type": "logic.if", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"left": "{{email}}", "operator": "contains", "right": "@"}},
+      {"id": "step-3", "type": "http.request", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"method": "POST", "url": "https://api.example.com/contacts"}},
+      {"id": "step-4", "type": "slack.message", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"channel": "", "text": "New contact: {{email}}"}}
+    ],
+    "edges": [
+      {"id": "edge-1", "source": "step-1", "sourcePort": "out", "target": "step-2", "targetPort": "in"},
+      {"id": "edge-2", "source": "step-2", "sourcePort": "true", "target": "step-3", "targetPort": "in"},
+      {"id": "edge-3", "source": "step-3", "sourcePort": "out", "target": "step-4", "targetPort": "in"}
+    ],
+    "settings": { "timezone": "UTC" }
+  }
+}

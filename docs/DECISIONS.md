@@ -22,3 +22,12 @@
 - **Approvals added to the sidebar** (it has its own page, `/approvals`), since approving is a separate job from browsing runs.
 - **Runs, approvals and templates use sample data** and the `?state=` preview pattern. Run detail previews other states with `?status=running|waiting|success`.
 - **Retry, cancel, approve, reject, apply fix, revoke and clone all confirm first.** Applying an AI fix only creates a draft.
+- **The `.sql` migration is each domain's schema file.** Typed query files in `lib/db/` are added
+  with the features that use them.
+- **Roles are global, fixed data.** Custom roles are not in the MVP.
+- **Permissions follow the Team page table** (`db/seed/001_roles.sql`).
+- **Money is stored in micros** (millionths of a US dollar) as integers.
+- **Six templates** from spec section 20 are seeded. The five sample templates in the UI are
+  replaced by these in step 11. Their step settings are checked against real schemas in step 4.
+- **Migrations may still be edited** while nothing is deployed. After editing one, reset the local
+  database with `docker compose down -v && pnpm db:setup` (this deletes local data).

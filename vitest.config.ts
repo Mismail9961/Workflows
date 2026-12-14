@@ -1,7 +1,21 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const resolve = { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } };
+
 export default defineConfig({
-  resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
-  test: { include: ["tests/**/*.test.ts"] },
+  test: {
+    projects: [
+      { resolve, test: { name: "unit", include: ["tests/unit/**/*.test.ts"] } },
+      {
+        resolve,
+        test: {
+          name: "database",
+          include: ["tests/isolation/**/*.test.ts"],
+          globalSetup: ["tests/isolation/global-setup.ts"],
+          fileParallelism: false,
+        },
+      },
+    ],
+  },
 });

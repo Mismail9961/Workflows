@@ -1,0 +1,30 @@
+{
+  "slug": "support-reply",
+  "name": "Approved support replies",
+  "description": "Classify a ticket, draft a reply and send it after approval.",
+  "category": "Support",
+  "requiredConnections": [
+    "google"
+  ],
+  "sideEffects": "Sends an email, only after a person approves it.",
+  "estimatedUsage": "2 AI calls and 1 app action per ticket.",
+  "graph": {
+    "schemaVersion": "1.0",
+    "name": "Approved support replies",
+    "trigger": { "nodeId": "step-1" },
+    "nodes": [
+      {"id": "step-1", "type": "trigger.webhook", "typeVersion": 1, "position": {"x": 0, "y": 0}, "config": {}},
+      {"id": "step-2", "type": "ai.model", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"prompt": "Classify this support ticket: {{message}}"}},
+      {"id": "step-3", "type": "ai.model", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"prompt": "Draft a polite reply to: {{message}}"}},
+      {"id": "step-4", "type": "approval", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"message": "Send this reply?"}},
+      {"id": "step-5", "type": "gmail.send", "typeVersion": 1, "position": {"x": 1120, "y": 0}, "config": {"to": "{{email}}", "subject": "Re: your request", "body": "{{draft}}"}}
+    ],
+    "edges": [
+      {"id": "edge-1", "source": "step-1", "sourcePort": "out", "target": "step-2", "targetPort": "in"},
+      {"id": "edge-2", "source": "step-2", "sourcePort": "out", "target": "step-3", "targetPort": "in"},
+      {"id": "edge-3", "source": "step-3", "sourcePort": "out", "target": "step-4", "targetPort": "in"},
+      {"id": "edge-4", "source": "step-4", "sourcePort": "out", "target": "step-5", "targetPort": "in"}
+    ],
+    "settings": { "timezone": "UTC" }
+  }
+}

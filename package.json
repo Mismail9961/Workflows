@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.32.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "next dev",
@@ -15,7 +15,11 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm tokens && pnpm lint && pnpm typecheck && pnpm test",
-    "tokens": "node scripts/build-tokens.mjs"
+    "tokens": "node scripts/build-tokens.mjs",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:seed": "node scripts/seed.ts",
+    "db:setup": "pnpm db:up && pnpm db:migrate && pnpm db:seed"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.3.4",
@@ -34,6 +38,7 @@
     "geist": "^1.10.0",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
+    "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3",
