@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { AuthForm } from "@/components/auth/auth-form";
+import { AuthHeading } from "@/components/auth/auth-heading";
 
-export const metadata: Metadata = { title: "Create your account" };
+export const metadata: Metadata = { title: "Create account" };
 
-// TODO(step 3): the real form.
 export default function SignupPage() {
   return (
     <>
-      <h1 className="text-xl font-semibold">Create your account</h1>
-      <p className="mt-2 text-muted-foreground">Accounts are not available yet.</p>
-      <Button asChild variant="outline" className="mt-6">
-        <Link href="/dashboard">Preview the app</Link>
-      </Button>
+      <AuthHeading title="Create your account" description="Start automating in a few minutes." />
+      <AuthForm
+        submitLabel="Create account"
+        notice="Accounts are not available yet. This is a preview."
+        fields={[
+          { name: "name", label: "Full name", autoComplete: "name" },
+          { name: "email", label: "Work email", type: "email", autoComplete: "email" },
+          { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 8 characters." },
+        ]}
+      />
+      <p className="text-sm text-muted-foreground">
+        Already have an account? <Link href="/login" className="font-medium text-foreground underline underline-offset-4">Log in</Link>
+      </p>
     </>
   );
 }

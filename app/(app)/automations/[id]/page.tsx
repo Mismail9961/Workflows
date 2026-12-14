@@ -1,20 +1,19 @@
-import { Blocks } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/layout/empty-state";
+import Link from "next/link";
+import { DetailTabs } from "@/components/automations/detail-tabs";
 import { PageShell } from "@/components/layout/page-shell";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Automation" };
 
-// TODO(step 5): replace with the full-screen editor.
-export default function AutomationPage() {
+// TODO(step 9): load the real automation. Unknown ids should show the not-found page.
+export default async function AutomationPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   return (
-    <PageShell title="Automation">
-      <EmptyState
-        icon={Blocks}
-        title="The editor is not ready yet"
-        description="You will edit and test this automation here."
-        action={{ href: "/automations", label: "Back to automations" }}
-      />
+    <PageShell title="Weekly order summary" action={<Button asChild><Link href={`/editor/${id}`}>Open editor</Link></Button>}>
+      <Breadcrumbs items={[{ label: "Automations", href: "/automations" }, { label: "Weekly order summary" }]} />
+      <DetailTabs />
     </PageShell>
   );
 }

@@ -1,19 +1,18 @@
-import { Blocks } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/layout/empty-state";
+import Link from "next/link";
+import { ListView, type ListState } from "@/components/automations/list-view";
 import { PageShell } from "@/components/layout/page-shell";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Automations" };
+const STATES: ListState[] = ["data", "empty", "loading", "error"];
 
-export default function AutomationsPage() {
+export default async function AutomationsPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
+  const { state } = await searchParams;
+  const view = STATES.find((s) => s === state) ?? "empty";
   return (
-    <PageShell title="Automations" description="Everything you have built.">
-      <EmptyState
-        icon={Blocks}
-        title="No automations yet"
-        description="Your drafts and live automations will appear here."
-        action={{ href: "/create", label: "Create automation" }}
-      />
+    <PageShell title="Automations" description="Everything you have built." action={view !== "empty" && <Button asChild><Link href="/create">Create automation</Link></Button>}>
+      <ListView state={view} />
     </PageShell>
   );
 }

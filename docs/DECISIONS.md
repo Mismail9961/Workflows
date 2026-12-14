@@ -9,5 +9,16 @@
   database and CRM nodes. Those use webhook or schedule triggers and HTTP requests instead.
 - **Pinned versions:** TypeScript 5.9 and ESLint 9, because Next's lint plugins may lag behind
   the newest majors. Tailwind 3.4, so tokens can live in `tailwind.config.ts`.
-- **Light theme only.** A dark theme was not requested.
+- **Light and dark themes.** Requested with the design-system work. Class-based override (`.dark`/`.light` on `<html>`), otherwise the system setting.
+- **Design tokens live in `design-system/tokens.json`.** `pnpm tokens` generates `tokens.css`; the Tailwind preset reads the JSON. `tokens.test.ts` checks contrast in both themes.
+- **Platform components are presentational** (`components/platform`), with no data, until their steps.
+- **Added UI dependencies:** Radix tabs, tooltip, checkbox, switch, select, avatar, toast, and `cmdk`.
 - **Product name "Automate"** is a placeholder, set in `components/layout/brand.tsx`.
+- **Dashboard states are previewable** with `/dashboard?state=data|empty|loading|error`. Default is empty because no runs exist yet; "data" is labelled "Sample data". Remove when step 6 provides real data.
+- **Phone navigation is a bottom tab bar** (4 tabs + "More" sheet). The hamburger menu was removed.
+- **The editor is a full-screen route outside the app shell** (`/editor/[id]`), lazy-loaded. Until step 5 the canvas is a static preview (no React Flow). Side panels become bottom sheets below 1024px.
+- **Modal and drawer close buttons have no tooltip**, because a tooltip opened by autofocus swallowed the first Escape press.
+- **Live tests always ask for confirmation** and are labelled LIVE; mock results are labelled MOCK.
+- **Approvals added to the sidebar** (it has its own page, `/approvals`), since approving is a separate job from browsing runs.
+- **Runs, approvals and templates use sample data** and the `?state=` preview pattern. Run detail previews other states with `?status=running|waiting|success`.
+- **Retry, cancel, approve, reject, apply fix, revoke and clone all confirm first.** Applying an AI fix only creates a draft.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BottomTabs } from "@/components/layout/bottom-tabs";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 
@@ -6,14 +7,15 @@ import { Topbar } from "@/components/layout/topbar";
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <a href="#content" className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-2 focus:top-2">
+      <a href="#content" className="sr-only z-toast rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-2 focus:top-2">
         Skip to content
       </a>
       <Sidebar />
       <div className="md:pl-sidebar">
         <Topbar />
-        <main id="content">{children}</main>
+        <main id="content" className="pb-20 md:pb-0">{children}</main>
       </div>
+      <BottomTabs />
     </>
   );
 }
