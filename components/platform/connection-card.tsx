@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,7 +7,7 @@ import { Card } from "@/components/ui/card";
 type ConnectionCardProps = {
   icon: LucideIcon; name: string; account?: string;
   status: "connected" | "needs-reconnect" | "not-connected";
-  onAction?: () => void; busy?: boolean;
+  href?: string; onAction?: () => void; busy?: boolean;
 };
 
 const badge = {
@@ -15,7 +16,7 @@ const badge = {
   "not-connected": { status: "neutral", text: "Not connected", action: "Connect" },
 } as const;
 
-export function ConnectionCard({ icon: Icon, name, account, status, onAction, busy }: ConnectionCardProps) {
+export function ConnectionCard({ icon: Icon, name, account, status, href, onAction, busy }: ConnectionCardProps) {
   const b = badge[status];
   return (
     <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
@@ -25,7 +26,11 @@ export function ConnectionCard({ icon: Icon, name, account, status, onAction, bu
         <p className="truncate text-sm text-muted-foreground">{account ?? "No account linked"}</p>
       </div>
       <Badge status={b.status}>{b.text}</Badge>
-      <Button variant="outline" size="sm" onClick={onAction} loading={busy}>{b.action}</Button>
+      {href ? (
+        <Button asChild variant="outline" size="sm"><Link href={href}>{b.action}</Link></Button>
+      ) : (
+        <Button variant="outline" size="sm" onClick={onAction} loading={busy}>{b.action}</Button>
+      )}
     </Card>
   );
 }

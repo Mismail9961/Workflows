@@ -1,19 +1,15 @@
-import { Activity } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/empty-state";
 import { PageShell } from "@/components/layout/page-shell";
+import { RunsView, type ViewState } from "@/components/runs/runs-view";
 
 export const metadata: Metadata = { title: "Runs" };
+const STATES: ViewState[] = ["data", "empty", "loading", "error"];
 
-export default function RunsPage() {
+export default async function RunsPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
+  const { state } = await searchParams;
   return (
     <PageShell title="Runs" description="The history of every run.">
-      <EmptyState
-        icon={Activity}
-        title="No runs yet"
-        description="Publish an automation to see its runs here."
-        action={{ href: "/automations", label: "View automations" }}
-      />
+      <RunsView state={STATES.find((s) => s === state) ?? "empty"} />
     </PageShell>
   );
 }

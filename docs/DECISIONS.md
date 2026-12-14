@@ -19,3 +19,6 @@
 - **The editor is a full-screen route outside the app shell** (`/editor/[id]`), lazy-loaded. Until step 5 the canvas is a static preview (no React Flow). Side panels become bottom sheets below 1024px.
 - **Modal and drawer close buttons have no tooltip**, because a tooltip opened by autofocus swallowed the first Escape press.
 - **Live tests always ask for confirmation** and are labelled LIVE; mock results are labelled MOCK.
+- **Approvals added to the sidebar** (it has its own page, `/approvals`), since approving is a separate job from browsing runs.
+- **Runs, approvals and templates use sample data** and the `?state=` preview pattern. Run detail previews other states with `?status=running|waiting|success`.
+- **Retry, cancel, approve, reject, apply fix, revoke and clone all confirm first.** Applying an AI fix only creates a draft.

@@ -1,5 +1,5 @@
 import {
-  Activity, Blocks, LayoutDashboard, LayoutTemplate, PlugZap,
+  Activity, Blocks, CircleCheckBig, LayoutDashboard, LayoutTemplate, PlugZap,
   Settings, Sparkles, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 
@@ -11,6 +11,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/automations", label: "Automations", icon: Blocks },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/runs", label: "Runs", icon: Activity },
+  { href: "/approvals", label: "Approvals", icon: CircleCheckBig },
   { href: "/connections", label: "Connections", icon: PlugZap },
   { href: "/usage", label: "Usage", icon: Wallet },
   { href: "/team", label: "Team", icon: Users },
