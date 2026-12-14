@@ -1,19 +1,13 @@
-import { Settings } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/empty-state";
 import { PageShell } from "@/components/layout/page-shell";
+import { SettingsTabs } from "@/components/settings/settings-tabs";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default function SettingsPage() {
   return (
-    <PageShell title="Settings" description="Workspace preferences.">
-      <EmptyState
-        icon={Settings}
-        title="Nothing to configure yet"
-        description="Settings for your workspace will appear here."
-        action={{ href: "/dashboard", label: "Back to dashboard" }}
-      />
+    <PageShell title="Settings" description="Your account and this workspace.">
+      <SettingsTabs />
     </PageShell>
   );
 }

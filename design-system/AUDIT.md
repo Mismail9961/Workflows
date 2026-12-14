@@ -49,7 +49,7 @@ Not present at all: IconButton, Input, Textarea, Select, Checkbox, Switch, Tabs,
 6. **Focus ring:** one global `:focus-visible` rule, offset 2px, ring color = foreground. Fine, but on dark surfaces and on `bg-primary` (active nav) the ring needs checking.
 7. **Sheet close button** is 24px (`p-1` + 16px icon): below the 44px touch target. Button `default`/`sm`/`icon` are 36/32/36.
 8. **Disabled state** is opacity only; no `aria-disabled` handling for links styled as buttons.
-9. **Error state** uses `text-danger` icon only, no retry loading state. `error.tsx` destructures a `retry` prop; Next 16 passes `unstable_retry`/`reset`. **Needs checking against `node_modules/next/dist/docs` once installed** (AGENTS.md); this is behavior, so I will flag it, not fix it silently.
+9. **Error state** uses `text-danger` icon only, no retry loading state. `error.tsx` uses the `retry` prop. Checked against the Next 16 docs after install: that is correct, so no change was needed.
 10. **`not-found.tsx` is outside the app shell** and uses `EmptyState` (dashed border, no page title); no 500, no-permission or maintenance page.
 11. **Mobile:** sidebar becomes a left sheet. The brief wants a bottom tab bar; nine nav items do not fit one, so a "More" sheet is needed.
 12. **`tokens.test.ts`** parses `globals.css` with a regex for `--name: H S% L%`. Any token move (to `tokens.css`, hex, or dark blocks) breaks it; it must be rewritten to read `tokens.json`.

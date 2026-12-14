@@ -1,19 +1,15 @@
-import { Wallet } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/empty-state";
 import { PageShell } from "@/components/layout/page-shell";
+import { UsageView, type UsageState } from "@/components/usage/usage-view";
 
-export const metadata: Metadata = { title: "Usage" };
+export const metadata: Metadata = { title: "Usage and budgets" };
+const STATES: UsageState[] = ["data", "paused", "empty", "loading", "error"];
 
-export default function UsagePage() {
+export default async function UsagePage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
+  const { state } = await searchParams;
   return (
-    <PageShell title="Usage" description="What you have used and what is left.">
-      <EmptyState
-        icon={Wallet}
-        title="No usage yet"
-        description="Usage and budgets will appear after your first run."
-        action={{ href: "/automations", label: "View automations" }}
-      />
+    <PageShell title="Usage and budgets" description="What your automations cost, and the limits that protect you.">
+      <UsageView state={STATES.find((s) => s === state) ?? "empty"} />
     </PageShell>
   );
 }

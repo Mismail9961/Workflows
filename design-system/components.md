@@ -10,7 +10,8 @@ All states below are built in. Hover, focus-visible and active come from classes
 | `Input`, `Textarea` | `aria-invalid` shows the error border | Wrap in `FormField`. |
 | `Select` | Radix select parts | Use for 4+ options, otherwise radio or tabs. |
 | `Checkbox`, `Switch` | checked, indeterminate, disabled | 44px hit area. Switch for instant settings, checkbox for forms. |
-| `Tabs` | List, Trigger, Content | Scrolls sideways on phones. |
+| `Tabs` | List, Trigger, Content | Use only when each tab has its own panel. Scrolls sideways on phones. |
+| `FilterChips` | `options`, `value`, `onChange` | Toggle buttons that filter a list (no panels). |
 | `Badge`, `StatusDot` | `status` success, warning, danger, info, running, waiting, neutral | Always has text. |
 | `Card` | `interactive` adds hover shadow | |
 | `Table` | Head, Body, Row, HeaderCell, Cell | Scrolls in its own box on phones. |
@@ -30,4 +31,5 @@ All states below are built in. Hover, focus-visible and active come from classes
 - Do give every empty state a next step; every error a retry; every icon-only control a label.
 - Do label tests MOCK or LIVE with `ModeLabel`, and confirm anything destructive or with real side effects.
 - Don't use color alone, hard-coded values, a second primary button, or new one-off components when a variant fits.
-- Known gap: the editor canvas (React Flow) and bottom tab bar are built in later steps.
+- Modal and drawer close buttons deliberately have no tooltip (it swallowed the first Escape press).
+- Known gap: the editor canvas (React Flow) is built in step 5. Phone navigation is the bottom tab bar (`components/layout/bottom-tabs.tsx`).

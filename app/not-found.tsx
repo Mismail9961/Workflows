@@ -1,15 +1,6 @@
 import { SearchX } from "lucide-react";
-import { EmptyState } from "@/components/ui/empty-state";
+import { HomeButton, SystemPage } from "@/components/layout/system-page";
 
 export default function NotFound() {
-  return (
-    <main className="mx-auto max-w-xl px-4 py-24">
-      <EmptyState
-        icon={SearchX}
-        title="Page not found"
-        description="This page does not exist or was moved."
-        action={{ href: "/dashboard", label: "Go to dashboard" }}
-      />
-    </main>
-  );
+  return <SystemPage icon={SearchX} code="404" title="Page not found" description="This page does not exist or was moved." actions={<HomeButton />} />;
 }

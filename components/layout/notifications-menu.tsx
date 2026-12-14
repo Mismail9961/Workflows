@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -14,7 +15,7 @@ export function NotificationsMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem disabled>No notifications yet</DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/notifications">See all notifications</Link></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
