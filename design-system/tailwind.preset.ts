@@ -26,12 +26,25 @@ const preset: Partial<Config> = {
     transitionDuration: { DEFAULT: "var(--duration-base)", fast: "var(--duration-fast)", base: "var(--duration-base)", slow: "var(--duration-slow)" },
     transitionTimingFunction: { DEFAULT: "var(--ease)", standard: "var(--ease)" },
     extend: {
-      fontFamily: { sans: [tokens.font.sans], mono: [tokens.font.mono] },
+      fontFamily: { sans: [tokens.font.sans], mono: [tokens.font.mono], serif: [tokens.font.serif] },
       spacing: { sidebar: "var(--sidebar-width)", topbar: "var(--topbar-height)", touch: "var(--touch-target)" },
       minHeight: { touch: "var(--touch-target)" },
       minWidth: { touch: "var(--touch-target)" },
       maxWidth: { narrow: tokens.container.narrow, page: tokens.container.default, wide: tokens.container.wide },
-      keyframes: { shimmer: { "100%": { transform: "translateX(100%)" } } },
+      keyframes: {
+        shimmer: { "100%": { transform: "translateX(100%)" } },
+        rise: { from: { opacity: "0", transform: "translateY(16px)" } },
+        grow: { from: { transform: "scaleX(0)" } },
+        flow: { to: { strokeDashoffset: "-24" } },
+        marquee: { to: { transform: "translateX(-50%)" } },
+      },
+      // Entrances end in the element's own style, so reduced motion (globals.css) leaves everything visible.
+      animation: {
+        rise: "rise 0.8s var(--ease) both",
+        grow: "grow 1.2s var(--ease) both",
+        flow: "flow 1.1s linear infinite",
+        marquee: "marquee 40s linear infinite",
+      },
     },
   },
   plugins: [animate],

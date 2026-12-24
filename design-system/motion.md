@@ -7,4 +7,14 @@
 | `duration-slow` | 320ms | Meters, large layout changes |
 | `ease-standard` (default) | `cubic-bezier(0.2, 0, 0, 1)` | Everything |
 
-Rules: animate only color, opacity, shadow and transform. No bounce or looping decoration; the only loop is the loading skeleton/spinner and the "running" dot. `prefers-reduced-motion: reduce` shortens every animation and transition to ~0ms (global rule in `app/globals.css`). Information must never depend on motion.
+Rules: animate only color, opacity, shadow and transform. No bounce. Looping is limited to the loading skeleton/spinner, the "running" dot, and two marketing-only decorations: the "works with" strip (`animate-marquee`) and the dashed connector lines in example automations (`animate-flow`).
+
+| Animation | Use |
+|---|---|
+| `animate-rise` | Entrance: page headers, cards, hero lines. Stagger with `[animation-delay:120ms]`. |
+| `animate-grow` | Meters and budget bars filling from the left. |
+| `animate-flow` | Dashed line between steps in example automations. |
+| `animate-marquee` | The landing page "works with" strip. Duplicate content is `aria-hidden`. |
+| `hover-lift` (utility) | Clickable cards rise 3px and gain `shadow-lg`. |
+
+Entrances only set their starting point in `from`, so every element ends in its own style. `prefers-reduced-motion: reduce` shortens every animation and transition to ~0ms (global rule in `app/globals.css`). Information must never depend on motion, and nothing starts hidden for an animation to reveal.

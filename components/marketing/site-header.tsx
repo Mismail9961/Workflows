@@ -7,11 +7,11 @@ const LINKS = [["How it works", "#how"], ["Features", "#features"], ["Pricing", 
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-topbar border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-topbar max-w-wide items-center justify-between gap-4 px-4 md:px-8">
+    <header className="sticky top-0 z-topbar border-b bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-4 md:px-8">
         <Link href="/" className="rounded-sm"><Brand /></Link>
-        <nav aria-label="Site" className="hidden gap-6 text-sm text-muted-foreground md:flex">
-          {LINKS.map(([label, href]) => <a key={href} href={href} className="rounded-sm hover:text-foreground">{label}</a>)}
+        <nav aria-label="Site" className="hidden gap-8 text-sm text-muted-foreground md:flex">
+          {LINKS.map(([label, href]) => <a key={href} href={href} className="rounded-sm transition-colors duration-fast hover:text-foreground">{label}</a>)}
         </nav>
         <div className="flex items-center gap-1">
           <ThemeToggle />

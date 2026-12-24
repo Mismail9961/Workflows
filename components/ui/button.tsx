@@ -5,20 +5,20 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-base disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-[color,background-color,border-color,transform] duration-base hover:-translate-y-px active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/85 active:bg-primary/75",
-        outline: "border border-border-strong bg-background hover:bg-muted active:bg-border",
+        outline: "border border-border-strong/60 bg-background hover:border-foreground hover:bg-muted active:bg-border",
         ghost: "hover:bg-muted active:bg-border",
         danger: "bg-danger text-background hover:bg-danger/85 active:bg-danger/75",
       },
       size: {
-        sm: "h-10 px-3 md:h-8",
-        default: "h-11 px-4 md:h-10",
-        lg: "h-12 px-6",
-        icon: "size-11 md:size-10",
+        sm: "h-10 px-4 md:h-9",
+        default: "h-11 px-5",
+        lg: "h-12 px-7 text-base",
+        icon: "size-11 md:size-10 hover:translate-y-0",
       },
     },
     defaultVariants: { variant: "primary", size: "default" },

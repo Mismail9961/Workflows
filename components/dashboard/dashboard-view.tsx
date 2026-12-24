@@ -5,6 +5,7 @@ import { AlertsPanel } from "./alerts-panel";
 import { BudgetCard } from "./budget-card";
 import { DashboardError } from "./dashboard-error";
 import { DashboardSkeleton } from "./dashboard-skeleton";
+import { NextAutomation } from "./next-automation";
 import { RecentRuns } from "./recent-runs";
 import { StatCards } from "./stat-cards";
 
@@ -21,6 +22,7 @@ export function DashboardView({ state }: { state: DashboardState }) {
   }
   return (
     <div className="space-y-6">
+      <NextAutomation />
       <Badge>Sample data</Badge>
       <StatCards />
       <div className="grid gap-6 lg:grid-cols-3">

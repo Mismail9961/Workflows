@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SectionFrame } from "./section-frame";
 
 const FAQ = [
@@ -12,14 +12,14 @@ const FAQ = [
 export function Faq() {
   return (
     <SectionFrame id="faq" title="Questions">
-      <div className="max-w-3xl divide-y rounded-lg border">
+      <div className="max-w-3xl border-b">
         {FAQ.map(([q, a]) => (
-          <details key={q} className="group px-4">
-            <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-3 font-medium">
+          <details key={q} className="group border-t">
+            <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-6 text-lg font-medium [&::-webkit-details-marker]:hidden">
               {q}
-              <ChevronDown className="size-4 shrink-0 transition-transform duration-base group-open:rotate-180" aria-hidden />
+              <Plus className="size-5 shrink-0 transition-transform duration-slow group-open:rotate-45" aria-hidden />
             </summary>
-            <p className="pb-4 text-muted-foreground">{a}</p>
+            <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground group-open:animate-rise">{a}</p>
           </details>
         ))}
       </div>

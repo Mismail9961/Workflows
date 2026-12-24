@@ -18,6 +18,30 @@
   }
 }
 
+@layer utilities {
+  /* Quiet dotted backdrop for heroes and dark bands. */
+  .dot-grid {
+    background-image: radial-gradient(rgb(var(--border)) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .dot-grid-inverse {
+    background-image: radial-gradient(rgb(var(--background) / 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  /* Cards that respond to the pointer. */
+  .hover-lift {
+    transition: transform var(--duration-slow) var(--ease), box-shadow var(--duration-slow) var(--ease), border-color var(--duration-slow) var(--ease);
+  }
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-3);
+    border-color: rgb(var(--border-strong));
+  }
+  .accent {
+    @apply font-serif font-normal italic tracking-normal;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

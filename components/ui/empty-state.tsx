@@ -14,9 +14,9 @@ type EmptyStateProps = {
 /** Always point to a next step. */
 export function EmptyState({ icon: Icon, title, description, action, children }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed px-6 py-16 text-center">
-      <Icon className="mb-4 size-6 text-muted-foreground" aria-hidden />
-      <h2 className="text-lg font-medium">{title}</h2>
+    <div className="flex animate-rise flex-col items-center rounded-2xl border border-dashed px-6 py-20 text-center">
+      <span className="mb-5 grid size-12 place-items-center rounded-xl border bg-surface"><Icon className="size-5" aria-hidden /></span>
+      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
       <p className="mt-1 max-w-md text-muted-foreground">{description}</p>
       {action && (
         <Button asChild className="mt-6">

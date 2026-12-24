@@ -1,5 +1,4 @@
 import { FlaskConical, History, KeyRound, ShieldCheck, Users, Wallet } from "lucide-react";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { SectionFrame } from "./section-frame";
 
 const FEATURES = [
@@ -13,15 +12,13 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <SectionFrame id="features" title="Control without the complexity">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <SectionFrame id="features" inverse title={<>Control without the <span className="accent">complexity</span></>}>
+      <ul className="grid border-l border-t border-background/15 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, text }) => (
-          <li key={title}>
-            <Card className="h-full">
-              <Icon className="mb-4 size-5" aria-hidden />
-              <CardTitle>{title}</CardTitle>
-              <CardDescription>{text}</CardDescription>
-            </Card>
+          <li key={title} className="group border-b border-r border-background/15 p-8 transition-colors duration-slow hover:bg-background/[0.04] md:p-10">
+            <Icon className="mb-6 size-5 transition-transform duration-slow group-hover:-translate-y-0.5" aria-hidden />
+            <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+            <p className="mt-2 leading-relaxed text-background/70">{text}</p>
           </li>
         ))}
       </ul>

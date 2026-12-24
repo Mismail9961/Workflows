@@ -18,8 +18,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-              active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-fast focus-visible:outline-neutral-50",
+              active ? "bg-neutral-50 font-medium text-neutral-900" : "text-neutral-400 hover:bg-neutral-800 hover:text-neutral-50",
             )}
           >
             <Icon className="size-4" aria-hidden />
