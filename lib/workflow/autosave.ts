@@ -10,7 +10,7 @@ export class Autosaver<T> {
   private latest: T;
   private saved: T;
   private timer?: ReturnType<typeof setTimeout>;
-  private running = false;
+  private running?: Promise<void>;
   status: SaveStatus = "saved";
 
   constructor(initial: T, private revision: number, private save: Save<T>, private onStatus: (status: SaveStatus) => void, private delay = 800) {
@@ -26,8 +26,15 @@ export class Autosaver<T> {
   }
 
   /** Saves right away: Cmd/Ctrl+S, "Try again" and leaving the page. */
-  flush() {
+  async flush(): Promise<void> {
+    if (this.running) await this.running;
     if (this.status !== "conflict") return this.run();
+  }
+
+  /** Waits until everything typed so far is saved. False when that is not possible now. */
+  async settle(): Promise<boolean> {
+    for (let i = 0; i < 3 && this.latest !== this.saved; i++) await this.flush();
+    return this.latest === this.saved;
   }
 
   private schedule(delay: number) {
@@ -39,11 +46,15 @@ export class Autosaver<T> {
     clearTimeout(this.timer);
     if (this.running) return;
     if (this.latest === this.saved) return this.report("saved");
-    this.running = true;
+    this.running = this.send();
+    await this.running;
+  }
+
+  private async send(): Promise<void> {
     this.report("saving");
     const value = this.latest;
     const result = await this.save(value, this.revision).catch(() => ({ error: "offline" }));
-    this.running = false;
+    this.running = undefined;
     if ("conflict" in result) return this.report("conflict");
     if ("error" in result) return this.report("error");
     this.revision = result.revision;

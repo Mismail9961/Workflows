@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import type { FormEvent } from "react";
 import { deleteAutomation, renameAutomation } from "@/app/actions/automations";
 import { NODE_ICONS } from "@/components/editor/node-icons";
+import { RunRows } from "@/components/runs/run-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -13,12 +13,13 @@ import { Modal, ModalClose, ModalContent, ModalTrigger } from "@/components/ui/m
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
+import type { RunRow } from "@/lib/runs/store";
 import { STATUS, type AutomationRow } from "./automation-list";
 
 export type StepSummary = { id: string; type: string; name: string; kind: string };
-type DetailTabsProps = { automation: AutomationRow; steps: StepSummary[]; problems: number; canEdit: boolean; canDelete: boolean };
+type DetailTabsProps = { automation: AutomationRow; steps: StepSummary[]; runs: RunRow[]; problems: number; canEdit: boolean; canDelete: boolean };
 
-export function DetailTabs({ automation, steps, problems, canEdit, canDelete }: DetailTabsProps) {
+export function DetailTabs({ automation, steps, runs, problems, canEdit, canDelete }: DetailTabsProps) {
   const { label, status } = STATUS[automation.status];
   return (
     <Tabs defaultValue="overview" className="space-y-6">
@@ -49,7 +50,7 @@ export function DetailTabs({ automation, steps, problems, canEdit, canDelete }: 
         </Card>
       </TabsContent>
       <TabsContent value="versions"><p className="text-sm text-muted-foreground">No published versions yet. Each time you publish, that version is kept here.</p></TabsContent>
-      <TabsContent value="runs"><p className="text-sm text-muted-foreground">It has not run yet. Runs appear here and on the <Link href="/runs" className="font-medium text-foreground underline underline-offset-4">Runs page</Link>.</p></TabsContent>
+      <TabsContent value="runs">{runs.length ? <RunRows runs={runs} /> : <p className="text-sm text-muted-foreground">It has not run yet. Open the editor and press Test.</p>}</TabsContent>
       {canEdit && <TabsContent value="settings" className="max-w-md space-y-8"><NameForm key={automation.name} id={automation.id} name={automation.name} />{canDelete && <DeleteButton id={automation.id} name={automation.name} />}</TabsContent>}
     </Tabs>
   );
@@ -76,7 +77,7 @@ function DeleteButton({ id, name }: { id: string; name: string }) {
   return (
     <Modal>
       <ModalTrigger asChild><Button variant="danger">Delete automation</Button></ModalTrigger>
-      <ModalContent title={`Delete “${name}”?`} description="It stops running and leaves your list. Past runs stay available."
+      <ModalContent title={`Delete “${name}”?`} description="It stops, including runs in progress, and leaves your list. Past runs stay available."
         footer={<><ModalClose asChild><Button variant="outline">Cancel</Button></ModalClose><Button variant="danger" loading={pending} onClick={() => run(() => deleteAutomation(id))}>Delete</Button></>}>
         <p role={result.error ? "alert" : undefined} className="text-sm">{result.error ?? "You cannot undo this."}</p>
       </ModalContent>

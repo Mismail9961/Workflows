@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
 import { RunDetail } from "@/components/runs/run-detail";
-import type { RunKind } from "@/components/runs/sample-data";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { can } from "@/lib/auth/member";
+import { idSchema } from "@/lib/auth/schemas";
 import { requirePageAccess } from "@/lib/auth/session";
+import { getRun } from "@/lib/runs/store";
 
 export const metadata: Metadata = { title: "Run" };
-const KINDS: RunKind[] = ["failed", "running", "waiting", "success"];
 
-// TODO(step 6): load the real run. Preview other states with ?status=running|waiting|success.
-export default async function RunPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requirePageAccess("run.view");
-  const { status } = await searchParams;
+export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
+  const member = await requirePageAccess("run.view");
+  const { id } = await params;
+  const run = idSchema.safeParse(id).success ? await getRun(member, id) : null;
+  if (!run) notFound();
   return (
-    <PageShell title="Invoice sync">
-      <Breadcrumbs items={[{ label: "Runs", href: "/runs" }, { label: "Invoice sync" }]} />
-      <RunDetail kind={KINDS.find((k) => k === status) ?? "failed"} />
+    <PageShell title={run.name}>
+      <Breadcrumbs items={[{ label: "Runs", href: "/runs" }, { label: run.name }]} />
+      <RunDetail run={run} canCancel={can(member, "run.cancel")} canRetry={can(member, "run.execute")} />
     </PageShell>
   );
 }

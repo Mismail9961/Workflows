@@ -12,14 +12,15 @@ import type { Issue } from "@/lib/workflow/validate";
 import { NodeForm } from "./node-form";
 import { StepLinks } from "./step-links";
 import { StepTest } from "./step-test";
+import type { TestRun } from "./use-test-run";
 
 type StepPanelProps = {
   graph: Graph; node: GraphNode; issues: Issue[]; onChange: (edit: (graph: Graph) => Graph, merge?: string) => void;
-  onTested: (ok: boolean) => void; onDuplicate: () => void; onDelete: () => void;
+  test: TestRun; onTested: (ok: boolean) => void; onDuplicate: () => void; onDelete: () => void;
 };
 
 /** Settings and test for one step. */
-export function StepPanel({ graph, node, issues, onChange, onTested, onDuplicate, onDelete }: StepPanelProps) {
+export function StepPanel({ graph, node, issues, onChange, test, onTested, onDuplicate, onDelete }: StepPanelProps) {
   const definition = findNode(node.type, node.typeVersion);
   const mine = issues.filter((i) => i.nodeId === node.id && i.level === "error");
   const title = node.label || definition?.name || "Unknown step";
@@ -36,7 +37,7 @@ export function StepPanel({ graph, node, issues, onChange, onTested, onDuplicate
             <p role="status" className="text-xs text-muted-foreground">{mine.length ? `${mine.length} ${mine.length === 1 ? "thing" : "things"} still to fill in or fix.` : "This step is set up."}</p>
             <StepLinks graph={graph} node={node} onChange={onChange} />
           </TabsContent>
-          <TabsContent value="test" className="overflow-y-auto p-4"><StepTest graph={graph} node={node} onTested={onTested} /></TabsContent>
+          <TabsContent value="test" className="overflow-y-auto p-4"><StepTest graph={graph} node={node} test={test} onTested={onTested} /></TabsContent>
         </Tabs>
       )}
       <footer className="mt-auto flex gap-2 border-t p-4">

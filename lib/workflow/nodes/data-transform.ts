@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineNode } from "../node";
-import { renderValue } from "../template";
+import { newBudget, renderValue } from "../template";
 import { fieldName } from "./shared";
 
 export const dataTransform = defineNode({
@@ -17,7 +17,8 @@ export const dataTransform = defineNode({
   pure: true,
   fixture: { config: { fields: { customer: "{{name}}", total: "{{order.total}}", note: "Order from {{name}}" } }, data: { name: "Sam Lee", order: { total: 250 } } },
   mock: () => ({}),
-  execute: (config, { data }) => ({
-    kind: "done", output: Object.fromEntries(Object.entries(config.fields).map(([name, value]) => [name, renderValue(value, data)])),
-  }),
+  execute(config, { data }) {
+    const budget = newBudget();
+    return { kind: "done", output: Object.fromEntries(Object.entries(config.fields).map(([name, value]) => [name, renderValue(value, data, budget)])) };
+  },
 });

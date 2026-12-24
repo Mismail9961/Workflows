@@ -33,6 +33,7 @@ export function useEditor(id: string, initial: { graph: Graph; revision: number 
   return {
     graph, status, change,
     save: () => void saver.flush(),
+    settle: () => saver.settle(),
     undo: () => dispatch({ type: "undo" }), redo: () => dispatch({ type: "redo" }),
     canUndo: history.past.length > 0, canRedo: history.future.length > 0,
   };

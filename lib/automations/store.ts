@@ -1,5 +1,7 @@
 import { dbAs } from "@/lib/db/sql";
 import type { Member } from "@/lib/auth/member";
+import { orchestrator } from "@/lib/orchestrator/postgres";
+import { ACTIVE_STATUSES } from "@/lib/orchestrator/types";
 import { audit } from "@/lib/team/audit";
 import { emptyGraph } from "@/lib/workflow/edit";
 import type { Graph } from "@/lib/workflow/graph";
@@ -54,7 +56,11 @@ export async function archiveAutomation(member: Member, id: string): Promise<boo
   return dbAs(member, async (tx) => {
     const [row] = await tx`update workflows set status = 'archived', updated_at = now()
       where workspace_id = ${member.workspaceId} and id = ${id} and status <> 'archived' returning name`;
-    if (row) await audit(tx, member, "workflow.deleted", "workflow", id, `Deleted ${row.name}`);
-    return !!row;
+    if (!row) return false;
+    const runs = await tx`select id from execution_runs where workspace_id = ${member.workspaceId} and workflow_id = ${id}
+      and status in ${tx([...ACTIVE_STATUSES])}`;
+    for (const run of runs) await orchestrator.cancel(tx, member.workspaceId, run.id);
+    await audit(tx, member, "workflow.deleted", "workflow", id, `Deleted ${row.name}`);
+    return true;
   });
 }

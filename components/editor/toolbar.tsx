@@ -10,7 +10,7 @@ import type { SaveStatus } from "@/lib/workflow/autosave";
 type ToolbarProps = {
   id: string; name: string; status: SaveStatus; canUndo: boolean; canRedo: boolean; hasSelection: boolean; problems: number;
   onRename: (name: string) => void; onSave: () => void; onUndo: () => void; onRedo: () => void;
-  onAdd: () => void; onDuplicate: () => void; onDelete: () => void; onTidy: () => void; onCheck: () => void;
+  onAdd: () => void; onDuplicate: () => void; onDelete: () => void; onTidy: () => void; onTest: () => void; onCheck: () => void;
 };
 
 const STATUS: Record<SaveStatus, string> = { saved: "Saved", unsaved: "Saving…", saving: "Saving…", error: "Not saved", conflict: "Not saved" };
@@ -27,7 +27,8 @@ export function Toolbar(props: ToolbarProps) {
           {status === "error" && <button type="button" onClick={props.onSave} className="ml-2 font-medium text-foreground underline underline-offset-4">Try again</button>}
         </p>
       </div>
-      <Button onClick={props.onCheck} className="md:order-last md:ml-2">{problems ? `${problems} to fix` : "Publish"}</Button>
+      <Button variant="outline" onClick={props.onTest} className="md:order-last md:ml-2">Test</Button>
+      <Button onClick={props.onCheck} className="ml-1 md:order-last">{problems ? `${problems} to fix` : "Publish"}</Button>
       <div role="toolbar" aria-label="Editing" className="flex w-full items-center justify-between gap-1 md:w-auto">
         <IconButton label="Undo" disabled={!props.canUndo} onClick={props.onUndo}><Undo2 /></IconButton>
         <IconButton label="Redo" disabled={!props.canRedo} onClick={props.onRedo}><Redo2 /></IconButton>

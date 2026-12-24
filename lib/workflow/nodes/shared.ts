@@ -13,6 +13,6 @@ export function checkStatus(app: string, { status }: HttpResponse) {
   if (status >= 200 && status < 300) return;
   if (status === 401 || status === 403) throw new StepError(`${app} refused access. Reconnect the account or check its permissions.`);
   if (status === 404) throw new StepError(`${app} could not find that. Check the settings of this step.`);
-  if (status === 429) throw new StepError(`${app} is receiving too many requests.`, true);
+  if (status === 429) throw new StepError(`${app} is receiving too many requests.`, "safe");
   throw new StepError(`${app} answered with an error (${status}).`, status >= 500);
 }

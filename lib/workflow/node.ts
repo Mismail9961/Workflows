@@ -30,9 +30,12 @@ export type StepResult =
   | { kind: "wait"; seconds: number }
   | { kind: "approval"; message: string; expiresInHours: number };
 
-/** A failure worth showing to people. `retryable` means trying again later may help. */
+/**
+ * A failure worth showing to people. `retryable` means trying again later may help. "safe" also means the
+ * other service did nothing yet, so even sending an email again cannot send it twice.
+ */
 export class StepError extends Error {
-  constructor(message: string, readonly retryable = false) { super(message); }
+  constructor(message: string, readonly retryable: boolean | "safe" = false) { super(message); }
 }
 
 type Definition<S extends z.ZodType> = {

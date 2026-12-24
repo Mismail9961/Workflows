@@ -7,7 +7,7 @@ The table map is in [`db/README.md`](../db/README.md).
 - Query inside `withContext(sql, { userId, workspaceId }, ...)` (`lib/db/client.ts`).
   Without it, every workspace table looks empty.
 - `app_user` needs both the workspace and membership of it. `app_worker` needs the workspace.
-  The worker can also scan `jobs`, `schedules` and `notifications` across workspaces.
+  The worker can also read `jobs`, `schedules` and `notifications` across workspaces, and takes jobs with `claim_job()`.
 - Foreign keys include `workspace_id`, so a row cannot point into another workspace.
 - Row Level Security separates workspaces. It does not check roles: that is the app's job
   (`requirePermission()` in `lib/auth/session.ts`).

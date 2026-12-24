@@ -1,47 +1,34 @@
-import { Blocks } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { AutomationRows, type AutomationRow } from "@/components/automations/automation-list";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { AlertsPanel } from "./alerts-panel";
-import { BudgetCard } from "./budget-card";
-import { DashboardError } from "./dashboard-error";
-import { DashboardSkeleton } from "./dashboard-skeleton";
+import { RunRows } from "@/components/runs/run-list";
+import type { RunCounts, RunRow } from "@/lib/runs/store";
 import { NextAutomation } from "./next-automation";
-import { RecentRuns } from "./recent-runs";
 import { StatCards } from "./stat-cards";
 
-export type DashboardState = "data" | "empty" | "loading" | "error";
+type DashboardViewProps = { automations: AutomationRow[]; runs: RunRow[]; counts: RunCounts; canCreate: boolean };
 
-/** Preview a state with /dashboard?state=data|empty|loading|error. Until runs exist (step 6) the default shows recent automations. */
-export function DashboardView({ state, automations }: { state: DashboardState; automations: AutomationRow[] }) {
-  if (state === "loading") return <DashboardSkeleton />;
-  if (state === "error") return <DashboardError />;
-  if (state === "empty" && automations.length > 0) {
-    return (
-      <div className="space-y-6">
-        <NextAutomation />
-        <section className="space-y-3">
-          <div className="flex items-center justify-between"><h2 className="text-lg font-medium">Recent automations</h2><Link href="/automations" className="text-sm underline underline-offset-4">View all</Link></div>
-          <AutomationRows items={automations} />
-        </section>
-      </div>
-    );
-  }
-  if (state === "empty") {
-    return (
-      <EmptyState icon={Blocks} title="No automations yet" description="Describe what you want to automate and we will build it with you." action={{ href: "/create", label: "Create automation" }} />
-    );
-  }
+// TODO(step 10): add <AlertsPanel> and <BudgetCard> with real alerts and budgets.
+export function DashboardView({ automations, runs, counts, canCreate }: DashboardViewProps) {
   return (
-    <div className="space-y-6">
-      <NextAutomation />
-      <Badge>Sample data</Badge>
-      <StatCards />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2"><RecentRuns /></div>
-        <div className="space-y-6"><AlertsPanel /><BudgetCard /></div>
+    <div className="space-y-8">
+      {canCreate && <NextAutomation />}
+      <StatCards counts={counts} />
+      <div className="grid gap-8 lg:grid-cols-2">
+        <Section title="Recent runs" href="/runs">
+          {runs.length ? <RunRows runs={runs} /> : <p className="text-sm text-muted-foreground">No runs yet. Open an automation and press Test.</p>}
+        </Section>
+        <Section title="Recent automations" href="/automations"><AutomationRows items={automations} /></Section>
       </div>
     </div>
+  );
+}
+
+function Section({ title, href, children }: { title: string; href: string; children: ReactNode }) {
+  return (
+    <section className="min-w-0 space-y-3">
+      <div className="flex items-center justify-between"><h2 className="text-lg font-medium">{title}</h2><Link href={href} aria-label={`View all: ${title}`} className="text-sm underline underline-offset-4">View all</Link></div>
+      {children}
+    </section>
   );
 }

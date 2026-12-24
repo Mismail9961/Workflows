@@ -14,13 +14,11 @@
 - **Platform components are presentational** (`components/platform`), with no data, until their steps.
 - **Added UI dependencies:** Radix tabs, tooltip, checkbox, switch, select, avatar, toast, and `cmdk`.
 - **Product name "Automate"** is a placeholder, set in `components/layout/brand.tsx`.
-- **Dashboard states are previewable** with `/dashboard?state=data|empty|loading|error`. Default is empty because no runs exist yet; "data" is labelled "Sample data". Remove when step 6 provides real data.
 - **Phone navigation is a bottom tab bar** (4 tabs + "More" sheet). The hamburger menu was removed.
 - **The editor is a full-screen route outside the app shell** (`/editor/[id]`), lazy-loaded. Until step 5 the canvas is a static preview (no React Flow). Side panels become bottom sheets below 1024px.
 - **Modal and drawer close buttons have no tooltip**, because a tooltip opened by autofocus swallowed the first Escape press.
 - **Live tests always ask for confirmation** and are labelled LIVE; mock results are labelled MOCK.
 - **Approvals added to the sidebar** (it has its own page, `/approvals`), since approving is a separate job from browsing runs.
-- **Runs, approvals and templates use sample data** and the `?state=` preview pattern. Run detail previews other states with `?status=running|waiting|success`.
 - **Retry, cancel, approve, reject, apply fix, revoke and clone all confirm first.** Applying an AI fix only creates a draft.
 - **The `.sql` migration is each domain's schema file.** Typed query files in `lib/db/` are added
   with the features that use them.
@@ -77,5 +75,21 @@
 - **Steps can also be connected from the side panel,** since dragging lines needs a pointer.
 - **Adding a second start replaces the first and keeps its lines.** An automation has exactly one start.
 - **Deleting an automation archives it,** so its past runs stay. There is no restore button in the MVP.
-- **Step tests in the editor are mock only** and run in the browser. Live and full tests come with step 6.
 - **Lists of automations are real.** The `?state=` preview was removed from `/automations`.
+- **Templates still use sample data** until step 11.
+- **The worker is `worker/`, a separate process** (`pnpm worker`; `pnpm dev` starts it too). Added dependency `tsx` to run it.
+- **Each run has one job, and steps run one at a time.** Every result is saved before the next step starts, so another
+  worker can continue after a crash. Waits and approvals hold no worker.
+- **A step that changes something outside is never repeated by itself after an unclear failure,** such as a timeout
+  or a crash, because it could happen twice. A person decides with Retry. Other steps are tried up to 3 times.
+- **When a step fails, the run stops at once,** including branches that are waiting. Retry continues from the failed
+  step and asks again for approvals that were still open.
+- **A joining step runs when at least one line into it was taken,** after all the others have finished or been skipped.
+- **Rejected and unanswered approvals end as "Stopped", not "Failed",** since nothing went wrong.
+- **The time limit counts working time only,** not waits. The memory limit is enforced as a limit on the data a run
+  holds (a quarter of the megabytes), because steps are our own code and only their data varies.
+- **`claim_job()` is the only way a worker reaches another workspace's queue.** It also enforces how many runs a workspace may have at once.
+- **Step results are stored as they are, because later steps need them,** and hidden (`lib/security/redact.ts`) whenever
+  they are shown. Logs and errors are redacted before they are saved.
+- **Next.js no longer prints action arguments** in development, because they can hold passwords and keys.
+- **Live tests run a copy of the saved draft.** AI and app steps cannot run live until steps 7 and 8.

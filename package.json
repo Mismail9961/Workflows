@@ -8,9 +8,12 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:web": "next dev",
+    "dev:worker": "tsx watch worker/main.ts",
     "build": "next build",
     "start": "next start",
+    "worker": "node --import tsx worker/main.ts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
@@ -46,6 +49,7 @@
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
   "devDependencies": {

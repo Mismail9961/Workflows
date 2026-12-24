@@ -14,10 +14,13 @@ import { Canvas, FIT, type Selection } from "./canvas";
 import { CheckModal } from "./check-modal";
 import { NODE_ICONS } from "./node-icons";
 import { PanelHost } from "./panel-host";
+import { RunBar } from "./run-bar";
+import { RunModal } from "./run-modal";
 import { StepPanel } from "./step-panel";
 import { Toolbar } from "./toolbar";
 import { useEditor } from "./use-editor";
 import { useShortcuts } from "./use-shortcuts";
+import { useTestRun } from "./use-test-run";
 
 type EditorProps = { id: string; draft: { graph: Graph; revision: number } };
 const STEP_OPTIONS = NODE_DEFINITIONS.map((n) => ({ id: n.type, label: n.name, description: n.description, icon: NODE_ICONS[n.type]! }));
@@ -32,8 +35,9 @@ function Editor({ id, draft }: EditorProps) {
   const { graph, change } = editor;
   const flow = useReactFlow();
   const [picked, setPicked] = useState<Selection>(NONE);
-  const [panel, setPanel] = useState<"settings" | "library" | "check" | null>(null);
+  const [panel, setPanel] = useState<"settings" | "library" | "check" | "test" | null>(null);
   const [tests, setTests] = useState<Record<string, { config: Data; ok: boolean }>>({});
+  const test = useTestRun(id, graph, editor.settle);
   const issues = useMemo(() => validateGraph(graph), [graph]);
   // A test result only counts for the settings it was run with.
   const states = useMemo(() => {
@@ -78,8 +82,9 @@ function Editor({ id, draft }: EditorProps) {
         id={id} name={graph.name} status={editor.status} canUndo={editor.canUndo} canRedo={editor.canRedo}
         hasSelection={selection.nodes.length + selection.edges.length > 0} problems={issues.filter((i) => i.level === "error").length}
         onRename={(name) => change((g) => ({ ...g, name }))} onSave={editor.save} onUndo={editor.undo} onRedo={editor.redo}
-        onAdd={library} onDuplicate={copy} onDelete={remove} onTidy={() => { change(tidy); showAll(); }} onCheck={() => setPanel("check")}
+        onAdd={library} onDuplicate={copy} onDelete={remove} onTidy={() => { change(tidy); showAll(); }} onCheck={() => setPanel("check")} onTest={() => setPanel("test")}
       />
+      <RunBar test={test} />
       {editor.status === "conflict" && (
         <div role="alert" className="flex flex-wrap items-center gap-3 border-b bg-warning/[0.06] px-4 py-3 text-sm">
           <p className="flex-1">This automation was changed somewhere else, so your latest edits are not saved. Load the newest version to continue.</p>
@@ -87,10 +92,10 @@ function Editor({ id, draft }: EditorProps) {
         </div>
       )}
       <div className="flex min-h-0 flex-1">
-        <Canvas graph={graph} issues={issues} states={states} selection={selection} onSelect={setPicked} onOpen={open} onChange={change} />
+        <Canvas graph={graph} issues={issues} states={{ ...states, ...test.states }} selection={selection} onSelect={setPicked} onOpen={open} onChange={change} />
         <PanelHost inline title="Step settings" open={panel === "settings" && !!node} onOpenChange={close}>
           {node && (
-            <StepPanel key={`${node.id}:${node.type}`} graph={graph} node={node} issues={issues} onChange={change} onDuplicate={copy} onDelete={remove}
+            <StepPanel key={`${node.id}:${node.type}`} graph={graph} node={node} issues={issues} onChange={change} onDuplicate={copy} onDelete={remove} test={test}
               onTested={(ok) => setTests((all) => ({ ...all, [node.id]: { config: node.config, ok } }))} />
           )}
         </PanelHost>
@@ -98,6 +103,7 @@ function Editor({ id, draft }: EditorProps) {
       <PanelHost title="Add a step" open={panel === "library"} onOpenChange={close}>
         <div className="space-y-4 overflow-y-auto p-4 pt-12"><NodeDrawerList options={STEP_OPTIONS} onPick={add} /></div>
       </PanelHost>
+      <RunModal graph={graph} test={test} open={panel === "test"} onOpenChange={close} />
       <CheckModal open={panel === "check"} issues={issues} onOpenChange={close} onShow={open} nameOf={(n) => { const found = graph.nodes.find((g) => g.id === n); return found ? nameOf(found) : "Step"; }} />
     </div>
   );
