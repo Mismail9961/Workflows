@@ -11,10 +11,10 @@ const stateLabel: Record<NodeState, string> = {
   default: "Not run", selected: "Selected", running: "Running", success: "Done", error: "Failed", waiting: "Waiting", disabled: "Off",
 };
 
-type NodeCardProps = { icon: LucideIcon; title: string; subtitle?: string; state?: NodeState; className?: string };
+type NodeCardProps = { icon: LucideIcon; title: string; subtitle?: string; state?: NodeState; note?: string; className?: string };
 
-/** A step on the canvas. The state is written out as text, not only shown as color. */
-export function NodeCard({ icon: Icon, title, subtitle, state = "default", className }: NodeCardProps) {
+/** A step on the canvas. The state is written out as text, not only shown as color. `note` asks for attention instead. */
+export function NodeCard({ icon: Icon, title, subtitle, state = "default", note, className }: NodeCardProps) {
   return (
     <div
       className={cn(
@@ -31,8 +31,8 @@ export function NodeCard({ icon: Icon, title, subtitle, state = "default", class
         {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
       </div>
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <StatusDot status={stateStatus[state]} />
-        {stateLabel[state]}
+        <StatusDot status={note ? "warning" : stateStatus[state]} />
+        {note ?? stateLabel[state]}
       </span>
     </div>
   );

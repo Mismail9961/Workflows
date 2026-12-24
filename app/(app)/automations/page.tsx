@@ -1,21 +1,31 @@
+import { Blocks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ListView, type ListState } from "@/components/automations/list-view";
+import { AutomationList } from "@/components/automations/automation-list";
+import { NewAutomationButton } from "@/components/automations/new-button";
 import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { can } from "@/lib/auth/member";
 import { requirePageAccess } from "@/lib/auth/session";
+import { listAutomations } from "@/lib/automations/store";
+import { timeAgo } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Automations" };
-const STATES: ListState[] = ["data", "empty", "loading", "error"];
 
-export default async function AutomationsPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
+export default async function AutomationsPage() {
   const member = await requirePageAccess("workflow.view");
-  const { state } = await searchParams;
-  const view = STATES.find((s) => s === state) ?? "empty";
+  const items = await listAutomations(member);
+  const canCreate = can(member, "workflow.create");
+  const actions = canCreate && <div className="flex flex-wrap gap-2"><NewAutomationButton>Empty canvas</NewAutomationButton><Button asChild><Link href="/create">Create automation</Link></Button></div>;
   return (
-    <PageShell title="Automations" description="Everything you have built." action={view !== "empty" && can(member, "workflow.create") && <Button asChild><Link href="/create">Create automation</Link></Button>}>
-      <ListView state={view} />
+    <PageShell title="Automations" description="Everything you have built." action={items.length > 0 && actions}>
+      {items.length > 0 && <AutomationList items={items.map(({ updatedAt, ...a }) => ({ ...a, updated: timeAgo(updatedAt) }))} />}
+      {items.length === 0 && (
+        <EmptyState icon={Blocks} title="No automations yet" description={canCreate ? "Describe what you want, or build it step by step yourself." : "Automations your team builds appear here."}>
+          <div className="mt-6">{actions}</div>
+        </EmptyState>
+      )}
     </PageShell>
   );
 }

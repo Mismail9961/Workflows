@@ -11,7 +11,7 @@ import type { Issue } from "@/lib/workflow/validate";
 import { CasesInput, ListInput, PairsInput } from "./node-form-rows";
 
 export type ConnectionOption = { id: string; name: string; connector: Connector };
-type NodeFormProps = { definition: NodeDefinition; config: Data; issues: Issue[]; connections: ConnectionOption[]; onChange: (config: Data) => void };
+type NodeFormProps = { definition: NodeDefinition; config: Data; issues: Issue[]; connections: ConnectionOption[]; onChange: (config: Data, key: string) => void };
 
 const text = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value) : "");
 
@@ -29,7 +29,7 @@ export function NodeForm({ definition, config, issues, connections, onChange }: 
       connections={connections}
       onChange={(value) => {
         setTouched(new Set(touched).add(field.key));
-        onChange({ ...config, [field.key]: value });
+        onChange({ ...config, [field.key]: value }, field.key);
       }}
     />
   ));

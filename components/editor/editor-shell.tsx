@@ -1,68 +1,104 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { useMemo, useState } from "react";
 import type { NodeState } from "@/components/platform/node-card";
 import { NodeDrawerList } from "@/components/platform/node-drawer";
-import { VersionHistory } from "@/components/automations/version-history";
-import { useToast } from "@/components/ui/toast";
-import { findNode } from "@/lib/workflow/registry";
-import { Canvas } from "./canvas";
-import { NODES, STEP_OPTIONS, type EditorNode, type Mode } from "./editor-data";
+import { Button } from "@/components/ui/button";
+import { addNode, duplicate, removeItems, tidy } from "@/lib/workflow/edit";
+import type { Graph } from "@/lib/workflow/graph";
+import type { Data } from "@/lib/workflow/node";
+import { NODE_DEFINITIONS } from "@/lib/workflow/registry";
+import { nameOf, validateGraph } from "@/lib/workflow/validate";
+import { Canvas, FIT, type Selection } from "./canvas";
+import { CheckModal } from "./check-modal";
+import { NODE_ICONS } from "./node-icons";
 import { PanelHost } from "./panel-host";
-import { PublishModal } from "./publish-modal";
-import { SettingsTestPanel } from "./settings-test-panel";
+import { StepPanel } from "./step-panel";
 import { Toolbar } from "./toolbar";
+import { useEditor } from "./use-editor";
+import { useShortcuts } from "./use-shortcuts";
 
-type Panel = "settings" | "library" | "versions" | null;
+type EditorProps = { id: string; draft: { graph: Graph; revision: number } };
+const STEP_OPTIONS = NODE_DEFINITIONS.map((n) => ({ id: n.type, label: n.name, description: n.description, icon: NODE_ICONS[n.type]! }));
+const NONE: Selection = { nodes: [], edges: [] };
 
-/** Full-screen editor. Shortcuts: / adds a step, Cmd/Ctrl+S saves. TODO(step 5): Delete, Cmd/Ctrl+Z. */
-export default function EditorShell() {
-  const toast = useToast();
-  const [nodes, setNodes] = useState(NODES);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [panel, setPanel] = useState<Panel>(null);
-  const [publishOpen, setPublishOpen] = useState(false);
-  const [tested, setTested] = useState<Mode | null>(null);
-  const [states, setStates] = useState<Record<string, NodeState>>({});
+export default function EditorShell(props: EditorProps) {
+  return <ReactFlowProvider><Editor {...props} /></ReactFlowProvider>;
+}
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof HTMLElement && (e.target.closest("input, textarea, [contenteditable]") !== null);
-      if (e.key === "/" && !typing) { e.preventDefault(); setPanel("library"); }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); toast({ title: "Saved", status: "success" }); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toast]);
+function Editor({ id, draft }: EditorProps) {
+  const editor = useEditor(id, draft);
+  const { graph, change } = editor;
+  const flow = useReactFlow();
+  const [picked, setPicked] = useState<Selection>(NONE);
+  const [panel, setPanel] = useState<"settings" | "library" | "check" | null>(null);
+  const [tests, setTests] = useState<Record<string, { config: Data; ok: boolean }>>({});
+  const issues = useMemo(() => validateGraph(graph), [graph]);
+  // A test result only counts for the settings it was run with.
+  const states = useMemo(() => {
+    const tested = graph.nodes.filter((n) => tests[n.id]?.config === n.config);
+    return Object.fromEntries(tested.map((n): [string, NodeState] => [n.id, tests[n.id]!.ok ? "success" : "error"]));
+  }, [graph.nodes, tests]);
+  // Undo can remove something that is still selected.
+  const selection = useMemo<Selection>(() => ({
+    nodes: picked.nodes.filter((n) => graph.nodes.some((g) => g.id === n)),
+    edges: picked.edges.filter((e) => graph.edges.some((g) => g.id === e)),
+  }), [picked, graph]);
+  const node = selection.nodes.length === 1 ? graph.nodes.find((n) => n.id === selection.nodes[0]) : undefined;
 
-  const node = nodes.find((n) => n.id === selected);
-  const update = (changed: EditorNode) => setNodes((all) => all.map((n) => (n.id === changed.id ? changed : n)));
-  // Preview: a new step joins the end of the row. TODO(step 5): place and connect it on the canvas.
-  const add = (type: string) => {
-    const definition = findNode(type, 1)!;
-    const id = crypto.randomUUID();
-    setNodes((all) => [...all, { id, type, title: definition.name, config: definition.defaults, side: true }]);
-    setSelected(id);
-    setPanel("settings");
-  };
-  const close = (open: boolean) => { if (!open) setPanel(null); };
+  const open = (nodeId: string) => { setPicked({ nodes: [nodeId], edges: [] }); setPanel("settings"); };
+  const showAll = () => requestAnimationFrame(() => void flow.fitView(FIT));
+  const close = (isOpen: boolean) => { if (!isOpen) setPanel(null); };
+
+  function add(type: string) {
+    const added = addNode(graph, type, node?.id);
+    change(() => added.graph);
+    open(added.id);
+    showAll();
+  }
+  function copy() {
+    const copied = duplicate(graph, selection.nodes);
+    if (copied.ids.length === 0) return;
+    change(() => copied.graph);
+    setPicked({ nodes: copied.ids, edges: [] });
+  }
+  function remove() {
+    if (selection.nodes.length + selection.edges.length === 0) return;
+    change((g) => removeItems(g, selection.nodes, selection.edges));
+    setPicked(NONE);
+    if (panel === "settings") setPanel(null);
+  }
+  const library = () => setPanel("library");
+  useShortcuts({ undo: editor.undo, redo: editor.redo, save: editor.save, duplicate: copy, remove, add: library });
 
   return (
     <div className="flex h-dvh flex-col">
-      <Toolbar saved onAdd={() => setPanel("library")} onVersions={() => setPanel("versions")} onPublish={() => setPublishOpen(true)} />
+      <Toolbar
+        id={id} name={graph.name} status={editor.status} canUndo={editor.canUndo} canRedo={editor.canRedo}
+        hasSelection={selection.nodes.length + selection.edges.length > 0} problems={issues.filter((i) => i.level === "error").length}
+        onRename={(name) => change((g) => ({ ...g, name }))} onSave={editor.save} onUndo={editor.undo} onRedo={editor.redo}
+        onAdd={library} onDuplicate={copy} onDelete={remove} onTidy={() => { change(tidy); showAll(); }} onCheck={() => setPanel("check")}
+      />
+      {editor.status === "conflict" && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 border-b bg-warning/[0.06] px-4 py-3 text-sm">
+          <p className="flex-1">This automation was changed somewhere else, so your latest edits are not saved. Load the newest version to continue.</p>
+          <Button size="sm" variant="outline" onClick={() => window.location.reload()}>Load newest version</Button>
+        </div>
+      )}
       <div className="flex min-h-0 flex-1">
-        <Canvas nodes={nodes} selected={selected} states={states} onAdd={() => setPanel("library")} onSelect={(id) => { setSelected(id); setPanel("settings"); }} />
+        <Canvas graph={graph} issues={issues} states={states} selection={selection} onSelect={setPicked} onOpen={open} onChange={change} />
         <PanelHost inline title="Step settings" open={panel === "settings" && !!node} onOpenChange={close}>
-          {node && <SettingsTestPanel key={node.id} node={node} onChange={update} tested={tested} onTested={(m) => { setTested(m); setStates(Object.fromEntries(nodes.map((n) => [n.id, "success" as NodeState]))); }} />}
+          {node && (
+            <StepPanel key={`${node.id}:${node.type}`} graph={graph} node={node} issues={issues} onChange={change} onDuplicate={copy} onDelete={remove}
+              onTested={(ok) => setTests((all) => ({ ...all, [node.id]: { config: node.config, ok } }))} />
+          )}
         </PanelHost>
       </div>
       <PanelHost title="Add a step" open={panel === "library"} onOpenChange={close}>
         <div className="space-y-4 overflow-y-auto p-4 pt-12"><NodeDrawerList options={STEP_OPTIONS} onPick={add} /></div>
       </PanelHost>
-      <PanelHost title="Version history" open={panel === "versions"} onOpenChange={close}>
-        <div className="overflow-y-auto p-4 pt-12"><VersionHistory /></div>
-      </PanelHost>
-      <PublishModal open={publishOpen} onOpenChange={setPublishOpen} onPublish={() => toast({ title: "Published", description: "Version 3 is live.", status: "success" })} />
+      <CheckModal open={panel === "check"} issues={issues} onOpenChange={close} onShow={open} nameOf={(n) => { const found = graph.nodes.find((g) => g.id === n); return found ? nameOf(found) : "Step"; }} />
     </div>
   );
 }

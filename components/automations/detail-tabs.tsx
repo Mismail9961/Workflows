@@ -1,40 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { BudgetMeter } from "@/components/platform/budget-meter";
+import type { FormEvent } from "react";
+import { deleteAutomation, renameAutomation } from "@/app/actions/automations";
+import { NODE_ICONS } from "@/components/editor/node-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Modal, ModalClose, ModalContent, ModalTrigger } from "@/components/ui/modal";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VersionHistory } from "./version-history";
+import { useToast } from "@/components/ui/toast";
+import { useAction } from "@/components/ui/use-action";
+import { STATUS, type AutomationRow } from "./automation-list";
 
-export function DetailTabs() {
+export type StepSummary = { id: string; type: string; name: string; kind: string };
+type DetailTabsProps = { automation: AutomationRow; steps: StepSummary[]; problems: number; canEdit: boolean; canDelete: boolean };
+
+export function DetailTabs({ automation, steps, problems, canEdit, canDelete }: DetailTabsProps) {
+  const { label, status } = STATUS[automation.status];
   return (
     <Tabs defaultValue="overview" className="space-y-6">
       <TabsList>
-        {["overview", "versions", "runs", "settings"].map((t) => <TabsTrigger key={t} value={t} className="capitalize">{t}</TabsTrigger>)}
+        <TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="runs">Runs</TabsTrigger>
+        {canEdit && <TabsTrigger value="settings">Settings</TabsTrigger>}
       </TabsList>
-      <TabsContent value="overview" className="grid gap-6 md:grid-cols-2">
-        <Card className="space-y-3"><CardTitle>What it does</CardTitle><p className="text-sm text-muted-foreground">Every Monday at 9:00, summarises last week&apos;s orders and sends them by email and Slack.</p><Badge status="success">Live · version 2</Badge></Card>
-        <Card><BudgetMeter label="Budget this month" used={3} limit={10} /></Card>
+      <TabsContent value="overview" className="grid gap-6 md:grid-cols-[1fr_18rem]">
+        <Card className="space-y-4">
+          <CardTitle>Steps</CardTitle>
+          {steps.length === 0 && <p className="text-sm text-muted-foreground">No steps yet. Open the editor to add some.</p>}
+          <ol className="space-y-3">
+            {steps.map((s) => {
+              const Icon = NODE_ICONS[s.type];
+              return (
+                <li key={s.id} className="flex items-center gap-3 text-sm">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-md border">{Icon && <Icon className="size-4" aria-hidden />}</span>
+                  <span className="min-w-0"><span className="block truncate font-medium">{s.name}</span><span className="block text-muted-foreground">{s.kind}</span></span>
+                </li>
+              );
+            })}
+          </ol>
+        </Card>
+        <Card className="space-y-3 self-start">
+          <CardTitle>Status</CardTitle>
+          <Badge status={status}>{label}</Badge>
+          <p className="text-sm text-muted-foreground">Changed {automation.updated}. {problems ? `${problems} ${problems === 1 ? "thing" : "things"} to fix before it can be published.` : "Every step is set up."}</p>
+        </Card>
       </TabsContent>
-      <TabsContent value="versions"><VersionHistory /></TabsContent>
-      <TabsContent value="runs"><p className="text-sm text-muted-foreground">See every run on the <Link href="/runs" className="font-medium text-foreground underline underline-offset-4">Runs page</Link>.</p></TabsContent>
-      <TabsContent value="settings" className="max-w-md space-y-6">
-        <FormField label="Name"><Input defaultValue="Weekly order summary" /></FormField>
-        <label className="flex items-center justify-between gap-4 text-sm">Email me when a run fails<Switch defaultChecked aria-label="Email me when a run fails" /></label>
-        <Modal>
-          <ModalTrigger asChild><Button variant="danger">Delete automation</Button></ModalTrigger>
-          <ModalContent title="Delete this automation?" description="It stops running and moves out of your list. Past runs stay available."
-            footer={<><ModalClose asChild><Button variant="outline">Cancel</Button></ModalClose><Button variant="danger">Delete</Button></>}>
-            <span className="sr-only">This cannot be undone.</span>
-          </ModalContent>
-        </Modal>
-      </TabsContent>
+      <TabsContent value="versions"><p className="text-sm text-muted-foreground">No published versions yet. Each time you publish, that version is kept here.</p></TabsContent>
+      <TabsContent value="runs"><p className="text-sm text-muted-foreground">It has not run yet. Runs appear here and on the <Link href="/runs" className="font-medium text-foreground underline underline-offset-4">Runs page</Link>.</p></TabsContent>
+      {canEdit && <TabsContent value="settings" className="max-w-md space-y-8"><NameForm key={automation.name} id={automation.id} name={automation.name} />{canDelete && <DeleteButton id={automation.id} name={automation.name} />}</TabsContent>}
     </Tabs>
+  );
+}
+
+function NameForm({ id, name }: { id: string; name: string }) {
+  const toast = useToast();
+  const { pending, result, run } = useAction();
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    run(() => renameAutomation(id, data), (r) => { if (r.notice) toast({ title: r.notice, status: "success" }); });
+  }
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <FormField label="Name" error={result.errors?.name ?? result.error}><Input name="name" defaultValue={name} maxLength={120} /></FormField>
+      <Button type="submit" loading={pending}>Save changes</Button>
+    </form>
+  );
+}
+
+function DeleteButton({ id, name }: { id: string; name: string }) {
+  const { pending, result, run } = useAction();
+  return (
+    <Modal>
+      <ModalTrigger asChild><Button variant="danger">Delete automation</Button></ModalTrigger>
+      <ModalContent title={`Delete “${name}”?`} description="It stops running and leaves your list. Past runs stay available."
+        footer={<><ModalClose asChild><Button variant="outline">Cancel</Button></ModalClose><Button variant="danger" loading={pending} onClick={() => run(() => deleteAutomation(id))}>Delete</Button></>}>
+        <p role={result.error ? "alert" : undefined} className="text-sm">{result.error ?? "You cannot undo this."}</p>
+      </ModalContent>
+    </Modal>
   );
 }

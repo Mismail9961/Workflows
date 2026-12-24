@@ -5,7 +5,7 @@ import { references } from "./template";
 /** Errors stop publishing; warnings do not. `field` is the setting to fix. */
 export type Issue = { level: "error" | "warning"; message: string; nodeId?: string; edgeId?: string; field?: string };
 
-const nameOf = (node: GraphNode) => node.label || findNode(node.type, node.typeVersion)?.name || "Step";
+export const nameOf = (node: GraphNode) => node.label || findNode(node.type, node.typeVersion)?.name || "Step";
 
 export function checkNode(node: GraphNode): Issue[] {
   const definition = findNode(node.type, node.typeVersion);
@@ -42,7 +42,7 @@ function checkEdges(graph: Graph, nodes: Map<string, GraphNode>): Issue[] {
   return issues;
 }
 
-function neighbours(graph: Graph, from: "source" | "target") {
+export function neighbours(graph: Graph, from: "source" | "target") {
   const to = from === "source" ? "target" : "source";
   const map = new Map<string, string[]>();
   for (const edge of graph.edges) map.set(edge[from], [...(map.get(edge[from]) ?? []), edge[to]]);
@@ -50,7 +50,7 @@ function neighbours(graph: Graph, from: "source" | "target") {
 }
 
 /** Everything reachable from a step, not counting the step itself unless a loop leads back to it. */
-function reach(start: string, next: Map<string, string[]>): Set<string> {
+export function reach(start: string, next: Map<string, string[]>): Set<string> {
   const found = new Set<string>();
   const queue = [...(next.get(start) ?? [])];
   while (queue.length) {

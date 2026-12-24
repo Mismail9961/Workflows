@@ -71,3 +71,11 @@
 - **Mock runs execute logic steps for real** and use sample output for apps, AI, waits and approvals.
 - **Rejecting an approval ends the run.** A separate "rejected" path is not in the MVP.
 - **Added dependency `croner`** (no dependencies of its own) to read schedules, including clock changes.
+- **Autosave names the revision it started from.** If someone else saved in between, it stops and offers the
+  newest version instead of overwriting. Live co-editing is not in the MVP.
+- **The editor fetches its own draft on opening,** because the browser's Back button can restore an old page.
+- **Steps can also be connected from the side panel,** since dragging lines needs a pointer.
+- **Adding a second start replaces the first and keeps its lines.** An automation has exactly one start.
+- **Deleting an automation archives it,** so its past runs stay. There is no restore button in the MVP.
+- **Step tests in the editor are mock only** and run in the browser. Live and full tests come with step 6.
+- **Lists of automations are real.** The `?state=` preview was removed from `/automations`.

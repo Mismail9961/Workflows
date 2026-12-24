@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { EditorLoader } from "@/components/editor/editor-loader";
+import { idSchema } from "@/lib/auth/schemas";
 import { requirePageAccess } from "@/lib/auth/session";
+import { getAutomation } from "@/lib/automations/store";
 
 export const metadata: Metadata = { title: "Editor" };
 
-// TODO(step 5): load the real draft.
-export default async function EditorPage() {
-  await requirePageAccess("workflow.edit");
-  return <EditorLoader />;
+export default async function EditorPage({ params }: { params: Promise<{ id: string }> }) {
+  const member = await requirePageAccess("workflow.edit");
+  const { id } = await params;
+  if (!idSchema.safeParse(id).success || !(await getAutomation(member, id))) notFound();
+  return <EditorLoader id={id} />;
 }

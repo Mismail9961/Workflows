@@ -15,10 +15,10 @@ describe("access checks", () => {
     expect(readFileSync(file, "utf8")).toMatch(/await require(User|PageAccess)\(/);
   });
 
-  it.each(["app/actions/team.ts", "app/actions/settings.ts"])("every action in %s checks access", (file) => {
+  it.each(["app/actions/team.ts", "app/actions/settings.ts", "app/actions/automations.ts"])("every action in %s checks access", (file) => {
     const actions = readFileSync(file, "utf8").split(/^export async function /m).slice(1);
     expect(actions.length).toBeGreaterThan(0);
-    for (const action of actions) expect(action).toMatch(/withPermission\("|await requireUser\(/);
+    for (const action of actions) expect(action).toMatch(/(withPermission|await requirePermission)\("|await requireUser\(/);
   });
 });
 
