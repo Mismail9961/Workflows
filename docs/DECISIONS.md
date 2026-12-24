@@ -44,5 +44,6 @@
   `design-system/motion.md`). All of it stops under reduced motion.
 - **Sign-in pages are a split screen from 1024px**: a dark brand panel beside the form.
 - **Landing page rhythm (requested).** Ruled columns alternate with full-width bands (the dark
-  "Built in" band and the layers diagram), with dotted gaps between every block. The hero has a
-  moving background (drifting light, scrolling grid floor, light pulses), CSS only.
+  "Built in" band and the layers diagram), with dotted gaps between every block. The hero
+  background is two chains of step boxes, one down each side, with light running along the lines
+  between them (replaced the drifting lights and grid floor on request). Shown from 1280px wide.
