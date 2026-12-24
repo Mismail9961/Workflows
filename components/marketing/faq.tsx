@@ -1,5 +1,7 @@
-import { Plus } from "lucide-react";
-import { SectionFrame } from "./section-frame";
+import { Minus, Plus } from "lucide-react";
+import { ArrowButton } from "@/components/ui/arrow-button";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { SlashHeading } from "@/components/ui/slash-heading";
 
 const FAQ = [
   ["Do I need to know how to code?", "No. You describe the task in plain language and review each step before it runs."],
@@ -11,18 +13,28 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <SectionFrame id="faq" title="Questions">
-      <div className="max-w-3xl border-b">
-        {FAQ.map(([q, a]) => (
-          <details key={q} className="group border-t">
-            <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-6 text-lg font-medium [&::-webkit-details-marker]:hidden">
-              {q}
-              <Plus className="size-5 shrink-0 transition-transform duration-slow group-open:rotate-45" aria-hidden />
+    <section id="faq" aria-labelledby="faq-title" className="grid scroll-mt-20 border-b lg:grid-cols-[1fr_1.6fr]">
+      <div className="space-y-6 border-b p-6 pt-20 md:p-10 md:pt-24 lg:border-b-0 lg:border-r">
+        <Eyebrow>FAQ</Eyebrow>
+        <SlashHeading id="faq-title" className="md:text-5xl">Questions We Hear First</SlashHeading>
+        <p className="max-w-sm leading-relaxed text-muted-foreground">Approvals, keys, failures and spending.</p>
+        <ArrowButton href="/signup" variant="outline">Try it yourself</ArrowButton>
+      </div>
+      <div>
+        {FAQ.map(([q, a], i) => (
+          <details key={q} open={i === 0} className="group border-b border-l-2 border-l-transparent last:border-b-0 open:border-l-accent">
+            <summary className="flex min-h-touch cursor-pointer list-none items-center gap-6 px-6 py-6 md:px-10 [&::-webkit-details-marker]:hidden">
+              <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">Q.0{i + 1}</span>
+              <span className="flex-1 text-lg tracking-tight transition-colors group-open:text-accent md:text-xl">{q}</span>
+              <span aria-hidden className="grid size-7 shrink-0 place-items-center border transition-colors group-open:border-accent group-open:bg-accent group-open:text-accent-foreground">
+                <Plus className="size-4 group-open:hidden" />
+                <Minus className="hidden size-4 group-open:block" />
+              </span>
             </summary>
-            <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground group-open:animate-rise">{a}</p>
+            <p className="max-w-2xl px-6 pb-7 pl-[5.5rem] leading-relaxed text-muted-foreground group-open:animate-rise md:pl-[6.5rem]">{a}</p>
           </details>
         ))}
       </div>
-    </SectionFrame>
+    </section>
   );
 }

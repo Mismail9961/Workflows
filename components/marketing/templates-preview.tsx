@@ -1,5 +1,4 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { ArrowButton } from "@/components/ui/arrow-button";
 import { SectionFrame } from "./section-frame";
 
 const TEMPLATES = [
@@ -10,23 +9,24 @@ const TEMPLATES = [
 
 export function TemplatesPreview() {
   return (
-    <SectionFrame id="templates" title={<>Start from a <span className="accent">template</span></>} intro="Copy one into your workspace and change anything.">
-      <ul className="grid gap-5 md:grid-cols-3">
-        {TEMPLATES.map(({ title, text, apps }) => (
-          <li key={title}>
-            <Link href="/templates" className="hover-lift flex h-full flex-col gap-12 rounded-xl border bg-surface p-7">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{apps.join(" → ")}</span>
-              <span>
-                <span className="block text-xl font-semibold tracking-tight">{title}</span>
-                <span className="mt-2 block leading-relaxed text-muted-foreground">{text}</span>
-              </span>
-            </Link>
+    <SectionFrame id="templates" eyebrow="Templates" title="Start From a Template" intro="Copy one into your workspace and change anything." flush>
+      <ul className="grid md:grid-cols-3">
+        {TEMPLATES.map(({ title, text, apps }, i) => (
+          <li key={title} className="group flex flex-col gap-14 border-b p-6 transition-colors duration-base hover:bg-surface md:border-b-0 md:p-8 [&:not(:last-child)]:md:border-r">
+            <span className="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              <span>T.0{i + 1}</span>
+              <span>{apps.join(" → ")}</span>
+            </span>
+            <span className="space-y-2">
+              <span className="block text-2xl font-medium tracking-tight">{title}</span>
+              <span className="block leading-relaxed text-muted-foreground">{text}</span>
+            </span>
           </li>
         ))}
       </ul>
-      <Link href="/templates" className="mt-8 inline-flex min-h-touch items-center gap-1.5 font-medium underline-offset-4 hover:underline">
-        Browse all templates <ArrowRight className="size-4" aria-hidden />
-      </Link>
+      <div className="border-t p-6 md:px-8">
+        <ArrowButton href="/templates" variant="outline">Browse all templates</ArrowButton>
+      </div>
     </SectionFrame>
   );
 }

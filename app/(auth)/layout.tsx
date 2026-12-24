@@ -8,10 +8,11 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
-      <aside className="dark dot-grid hidden w-[46%] border-r flex-col justify-between bg-background p-12 text-foreground lg:flex">
-        <Link href="/" className="self-start rounded-sm"><Brand /></Link>
-        <AuthShowcase />
-        <p className="text-sm text-muted-foreground">Early preview.</p>
+      <aside className="dark dot-grid relative hidden w-[46%] flex-col justify-between overflow-hidden border-r bg-background p-12 text-foreground lg:flex">
+        <div aria-hidden className="absolute -left-24 top-1/3 h-96 w-[520px] rounded-full bg-accent/20 blur-[110px]" />
+        <Link href="/" className="relative self-start rounded-sm"><Brand /></Link>
+        <div className="relative"><AuthShowcase /></div>
+        <p className="relative font-mono text-xs uppercase tracking-wider text-muted-foreground">Early preview</p>
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="flex h-topbar items-center justify-between px-4 md:px-8">

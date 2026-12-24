@@ -14,7 +14,7 @@ export function SystemPage({ icon: Icon, code, title, description, actions }: Sy
       <main className="dot-grid flex flex-1 items-center justify-center px-4 py-16">
         <div className="flex w-full max-w-xl animate-rise flex-col items-center rounded-2xl border bg-background px-6 py-14 text-center sm:px-10">
           {code ? (
-            <p className="accent text-7xl leading-none md:text-8xl">{code}</p>
+            <p className="font-mono text-7xl font-medium leading-none tracking-tighter text-accent md:text-8xl">{code}</p>
           ) : (
             <span className="grid size-14 place-items-center rounded-xl border bg-surface"><Icon className="size-6" aria-hidden /></span>
           )}

@@ -5,12 +5,13 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-[color,background-color,border-color,transform] duration-base hover:-translate-y-px active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium transition-[color,background-color,border-color,transform] duration-base hover:-translate-y-px active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/85 active:bg-primary/75",
         outline: "border border-border-strong/60 bg-background hover:border-foreground hover:bg-muted active:bg-border",
+        accent: "bg-accent text-accent-foreground hover:bg-accent/85 active:bg-accent/75",
         ghost: "hover:bg-muted active:bg-border",
         danger: "bg-danger text-background hover:bg-danger/85 active:bg-danger/75",
       },

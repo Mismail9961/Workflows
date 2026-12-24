@@ -9,8 +9,8 @@ const STEPS = [
 export function AuthShowcase() {
   return (
     <div className="flex flex-col gap-10">
-      <p className="max-w-md text-5xl font-semibold leading-none tracking-[-0.04em] xl:text-6xl">
-        Automations you can <span className="accent">see and control.</span>
+      <p className="max-w-md text-5xl font-medium leading-[1.04] tracking-[-0.04em] xl:text-6xl">
+        Automations you can <span className="text-accent">see and control.</span>
       </p>
       <ol aria-label="Example automation" className="flex max-w-sm flex-col">
         {STEPS.map((s, i) => (
@@ -21,7 +21,7 @@ export function AuthShowcase() {
               </svg>
             )}
             <div
-              className={cn("flex animate-rise items-center justify-between rounded-lg border p-4", s.state === "Running" ? "border-running bg-running/10" : "bg-surface")}
+              className={cn("flex animate-rise items-center justify-between border p-4", s.state === "Running" ? "border-running bg-running/10" : "bg-surface")}
               style={{ animationDelay: `${200 + i * 160}ms` }}
             >
               <span>
