@@ -10,6 +10,6 @@ The table map is in [`db/README.md`](../db/README.md).
   The worker can also scan `jobs`, `schedules` and `notifications` across workspaces.
 - Foreign keys include `workspace_id`, so a row cannot point into another workspace.
 - Row Level Security separates workspaces. It does not check roles: that is the app's job
-  (`requirePermission()`, step 3).
+  (`requirePermission()` in `lib/auth/session.ts`).
 - A new workspace table needs `select protect_workspace_table('name');` and an index starting
   with `workspace_id`. `tests/isolation` fails otherwise, and needs a fixture row for it.

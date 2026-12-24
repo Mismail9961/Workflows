@@ -11,7 +11,7 @@ export default defineConfig({
         resolve,
         test: {
           name: "database",
-          include: ["tests/isolation/**/*.test.ts"],
+          include: ["tests/isolation/**/*.test.ts", "tests/accounts/**/*.test.ts"],
           globalSetup: ["tests/isolation/global-setup.ts"],
           fileParallelism: false,
         },

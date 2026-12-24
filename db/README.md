@@ -14,6 +14,7 @@ PostgreSQL, plain SQL. Each migration is the schema definition for its domain.
 | `008_managed_cloud` | managed_worker_pools, workspace_execution_policies, workflow_resource_profiles, execution_placements | versions, runs |
 | `009_billing` | usage_events, workspace_budgets, automation_budgets, credit_ledger, resource_reservations | workflows, runs |
 | `010_operations` | notifications, audit_logs, data_retention_policies | users |
+| `011_accounts` | user_sessions, auth_tokens, auth_attempts (per person, not per workspace) | users |
 
 `seed/` holds the default roles, the step and app catalogs, and six templates.
 

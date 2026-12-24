@@ -1,27 +1,25 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
+import { newWorkspace } from "@/app/actions/settings";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { useAction } from "@/components/ui/use-action";
 
-/** TODO(step 3): create the workspace on the server. */
 export function WorkspaceForm() {
-  const router = useRouter();
-  const [error, setError] = useState<string>();
+  const { pending, result, run } = useAction();
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-    if (!name) return setError("Give your workspace a name.");
-    router.push("/onboarding/invite");
+    const data = new FormData(event.currentTarget);
+    run(() => newWorkspace(data));
   }
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <FormField label="Workspace name" hint="Usually your team or company. You can rename it later." error={error}>
-        <Input name="name" autoComplete="organization" placeholder="Acme Operations" />
+      <FormField label="Workspace name" hint="Usually your team or company. You can rename it later." error={result.errors?.name ?? result.error}>
+        <Input name="name" autoComplete="organization" placeholder="Acme Operations" maxLength={80} />
       </FormField>
-      <div className="flex justify-end"><Button type="submit">Create workspace</Button></div>
+      <div className="flex justify-end"><Button type="submit" loading={pending}>Create workspace</Button></div>
     </form>
   );
 }

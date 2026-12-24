@@ -47,3 +47,17 @@
   "Built in" band and the layers diagram), with dotted gaps between every block. The hero
   background is two chains of step boxes, one down each side, with light running along the lines
   between them (replaced the drifting lights and grid floor on request). Shown from 1280px wide.
+- **AI builder will use Gemini first (requested), on the free tier.** This replaces "Anthropic first".
+  Test data only: Google may use free-tier content to improve its products.
+- **Sessions are checked in the database on every request** (`user_sessions`). The Auth.js cookie only
+  names the session, so signing out a device, resetting a password or removing a member works at once.
+- **There is no `/api/auth` route.** Forms use server actions, which call `requirePermission()`
+  through `withPermission()`. Pages call `requirePageAccess()`; `tests/unit/access.test.ts` checks that each one does.
+- **Email must be confirmed before logging in, and confirming asks for the password.** Otherwise someone
+  could register another person's address and wait for them to click the link.
+- **The Owner role cannot be given, changed or removed,** and nobody can change their own role, so a
+  workspace always has an Owner. Transferring ownership is not in the MVP.
+- **Emails are printed to the server log** (`EMAIL_TRANSPORT=log`) until an email service is chosen.
+  Without that setting, sending fails instead of quietly logging private links.
+- **Attempts are limited** per email or person and per address, over 15 minutes (`auth_allow_attempt`).
+  This relies on the hosting proxy setting `x-forwarded-for`.

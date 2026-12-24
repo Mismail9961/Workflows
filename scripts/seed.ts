@@ -1,4 +1,5 @@
-import { loadEnv, requireEnv } from "../lib/db/env.ts";
+import { loadEnv } from "../lib/db/env.ts";
+import { requireEnv } from "../lib/env.ts";
 import { seed } from "../lib/db/seed.ts";
 
 loadEnv();

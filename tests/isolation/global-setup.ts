@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { requireEnv } from "@/lib/db/env";
+import { requireEnv } from "@/lib/env";
 import { migrate } from "@/lib/db/migrate";
 import { seed } from "@/lib/db/seed";
 import { TEST_DATABASE, testUrl } from "./urls";

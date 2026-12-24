@@ -4,7 +4,7 @@ Requires Node 22.18+, pnpm 10 and Docker.
 
 ```bash
 pnpm install
-cp .env.example .env
+cp .env.example .env   # then set AUTH_SECRET: openssl rand -base64 32
 pnpm db:setup   # starts Postgres, creates the tables, adds seed data
 pnpm dev        # http://localhost:3000
 ```
@@ -14,5 +14,7 @@ and use their own throwaway database.
 
 With Docker Desktop on Linux, start it first and select it: `docker context use desktop-linux`.
 
-Status: step 2 of 11. The database is in place, but the pages still show sample data and there
-is no sign-in yet.
+Emails, such as the link to confirm a new account, are printed in the terminal running `pnpm dev`.
+
+Status: step 3 of 11. Accounts, workspaces, invitations and roles are real. Automations, runs,
+connections, templates and usage still show sample data.
