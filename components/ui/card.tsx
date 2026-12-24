@@ -7,8 +7,8 @@ export function Card({ className, interactive, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-lg border bg-background p-6 shadow-sm",
-        interactive && "transition-shadow duration-base hover:shadow active:shadow-sm",
+        "rounded-xl border bg-background p-6",
+        interactive && "hover-lift",
         className,
       )}
       {...props}
@@ -17,7 +17,7 @@ export function Card({ className, interactive, ...props }: CardProps) {
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
-  return <h3 className={cn("text-lg font-medium", className)} {...props} />;
+  return <h3 className={cn("text-lg font-semibold tracking-tight", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<"p">) {

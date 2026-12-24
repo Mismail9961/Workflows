@@ -11,12 +11,17 @@ export function SystemPage({ icon: Icon, code, title, description, actions }: Sy
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex h-topbar items-center px-4 md:px-8"><Link href="/" className="rounded-sm"><Brand /></Link></header>
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-        <Icon className="mb-6 size-8 text-muted-foreground" aria-hidden />
-        {code && <p className="font-mono text-sm text-muted-foreground">{code}</p>}
-        <h1 className="mt-2 text-3xl font-semibold">{title}</h1>
-        <p className="mt-3 max-w-md text-muted-foreground">{description}</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">{actions}</div>
+      <main className="dot-grid flex flex-1 items-center justify-center px-4 py-16">
+        <div className="flex w-full max-w-xl animate-rise flex-col items-center rounded-2xl border bg-background px-6 py-14 text-center sm:px-10">
+          {code ? (
+            <p className="accent text-7xl leading-none md:text-8xl">{code}</p>
+          ) : (
+            <span className="grid size-14 place-items-center rounded-xl border bg-surface"><Icon className="size-6" aria-hidden /></span>
+          )}
+          <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em]">{title}</h1>
+          <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{description}</p>
+          <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">{actions}</div>
+        </div>
       </main>
     </div>
   );

@@ -31,3 +31,12 @@
   replaced by these in step 11. Their step settings are checked against real schemas in step 4.
 - **Migrations may still be edited** while nothing is deployed. After editing one, reset the local
   database with `docker compose down -v && pnpm db:setup` (this deletes local data).
+- **Premium redesign (requested).** Same black-and-white rules, with more contrast and space:
+  a dark sidebar in both themes, pill buttons, larger radii (cards 20px), large tight headlines,
+  and italic Instrument Serif for accent words only. The serif comes from `next/font/google`,
+  which downloads it at build time and serves it from the app (no font request at runtime).
+- **Dark showcase panels use the `dark` class** (hero preview, sign-in panel, dashboard prompt), so
+  they use the dark theme tokens in both themes instead of hard-coded colors.
+- **Motion was widened on request**: entrances, hovers and two marketing-only loops (see
+  `design-system/motion.md`). All of it stops under reduced motion.
+- **Sign-in pages are a split screen from 1024px**: a dark brand panel beside the form.

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { SectionFrame } from "./section-frame";
 
 const STEPS = [
@@ -8,15 +9,20 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <SectionFrame id="how" title="How it works">
-      <ol className="grid gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="bg-background p-6 md:p-8">
-            <p className="text-sm text-muted-foreground">Step {i + 1}</p>
-            <h3 className="mt-2 text-lg font-medium">{s.title}</h3>
-            <p className="mt-1 text-muted-foreground">{s.text}</p>
-          </li>
-        ))}
+    <SectionFrame id="how" title={<>From a sentence to a <span className="accent">working automation</span></>} intro="Three steps. You stay in charge of every one.">
+      <ol className="grid gap-5 md:grid-cols-3">
+        {STEPS.map((s, i) => {
+          const last = i === STEPS.length - 1;
+          return (
+            <li key={s.title} className={cn("hover-lift flex min-h-72 flex-col justify-between gap-10 rounded-xl border p-8", last && "border-foreground bg-foreground text-background")}>
+              <span aria-hidden className={cn("font-serif text-6xl leading-none", last ? "text-background/50" : "text-subtle-foreground")}>0{i + 1}</span>
+              <div>
+                <h3 className="text-2xl font-semibold tracking-tight"><span className="sr-only">Step {i + 1}: </span>{s.title}</h3>
+                <p className={cn("mt-2.5 leading-relaxed", last ? "text-background/70" : "text-muted-foreground")}>{s.text}</p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </SectionFrame>
   );

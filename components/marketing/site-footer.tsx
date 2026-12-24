@@ -3,7 +3,7 @@ import { Brand } from "@/components/layout/brand";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t py-12">
+    <footer className="border-t py-10">
       <div className="mx-auto flex max-w-page flex-col gap-6 px-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
         <Brand />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
