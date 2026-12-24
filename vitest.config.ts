@@ -6,7 +6,7 @@ const resolve = { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } }
 export default defineConfig({
   test: {
     projects: [
-      { resolve, test: { name: "unit", include: ["tests/unit/**/*.test.ts"] } },
+      { resolve, test: { name: "unit", include: ["tests/unit/**/*.test.ts", "tests/workflow/**/*.test.ts"] } },
       {
         resolve,
         test: {

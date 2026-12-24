@@ -15,9 +15,9 @@
     "trigger": { "nodeId": "step-1" },
     "nodes": [
       {"id": "step-1", "type": "trigger.webhook", "typeVersion": 1, "position": {"x": 0, "y": 0}, "config": {}},
-      {"id": "step-2", "type": "ai.model", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"prompt": "Classify this email as sales, support or other: {{body}}"}},
-      {"id": "step-3", "type": "sheets.append_row", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"spreadsheetId": "", "sheet": "Emails"}},
-      {"id": "step-4", "type": "slack.message", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"channel": "", "text": "New email from {{from}}"}}
+      {"id": "step-2", "type": "ai.model", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"prompt": "Classify this email as sales, support or other: {{body}}", "saveAs": "category"}},
+      {"id": "step-3", "type": "sheets.append_row", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"connectionId": "", "spreadsheetId": "", "sheet": "Emails", "values": ["{{from}}", "{{subject}}", "{{category}}"]}},
+      {"id": "step-4", "type": "slack.message", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"connectionId": "", "channel": "", "text": "New {{category}} email from {{from}}"}}
     ],
     "edges": [
       {"id": "edge-1", "source": "step-1", "sourcePort": "out", "target": "step-2", "targetPort": "in"},

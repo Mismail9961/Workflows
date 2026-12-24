@@ -16,8 +16,8 @@
     "nodes": [
       {"id": "step-1", "type": "trigger.webhook", "typeVersion": 1, "position": {"x": 0, "y": 0}, "config": {}},
       {"id": "step-2", "type": "data.transform", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"fields": {"name": "{{name}}"}}},
-      {"id": "step-3", "type": "http.request", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"method": "POST", "url": "https://api.example.com/items"}},
-      {"id": "step-4", "type": "sheets.append_row", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"spreadsheetId": "", "sheet": "Log"}}
+      {"id": "step-3", "type": "http.request", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"method": "POST", "url": "https://api.example.com/items", "body": "{\"name\": \"{{name}}\"}"}},
+      {"id": "step-4", "type": "sheets.append_row", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"connectionId": "", "spreadsheetId": "", "sheet": "Log", "values": ["{{name}}"]}}
     ],
     "edges": [
       {"id": "edge-1", "source": "step-1", "sourcePort": "out", "target": "step-2", "targetPort": "in"},

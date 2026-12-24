@@ -1,23 +1,19 @@
-import { Clock, Mail, MessageSquare, Sparkles, Webhook, type LucideIcon } from "lucide-react";
+import type { Data } from "@/lib/workflow/node";
+import { NODE_DEFINITIONS } from "@/lib/workflow/registry";
+import { NODE_ICONS } from "./node-icons";
 
-// TODO(step 5): replaced by the real graph from React Flow and the node registry.
-export type EditorNode = { id: string; title: string; subtitle: string; icon: LucideIcon; side: boolean };
+// TODO(step 5): replaced by the saved draft and React Flow. The forms and their checks are already the real ones.
+export type EditorNode = { id: string; type: string; title: string; config: Data; side: boolean };
 
 export const NODES: EditorNode[] = [
-  { id: "n1", title: "Every Monday", subtitle: "Starts at 9:00", icon: Clock, side: false },
-  { id: "n2", title: "Fetch orders", subtitle: "GET your shop's orders", icon: Webhook, side: false },
-  { id: "n3", title: "Write summary", subtitle: "AI · short paragraph", icon: Sparkles, side: false },
-  { id: "n4", title: "Send email", subtitle: "To me@company.com", icon: Mail, side: true },
-  { id: "n5", title: "Post to Slack", subtitle: "#ops", icon: MessageSquare, side: true },
+  { id: "n1", type: "trigger.schedule", title: "Every Monday", side: false, config: { cron: "0 9 * * 1", timezone: "UTC" } },
+  { id: "n2", type: "http.request", title: "Fetch orders", side: false, config: { method: "GET", url: "https://api.example.com/orders", headers: {}, body: "", connectionId: "" } },
+  { id: "n3", type: "ai.model", title: "Write summary", side: false, config: { prompt: "Summarise these orders in one short paragraph: {{body}}", saveAs: "summary" } },
+  { id: "n4", type: "gmail.send", title: "Send email", side: true, config: { connectionId: "", to: "me@company.com", subject: "Weekly orders", body: "{{summary}}" } },
+  { id: "n5", type: "slack.message", title: "Post to Slack", side: true, config: { connectionId: "", channel: "#ops", text: "{{summary}}" } },
 ];
 
-export const STEP_OPTIONS = [
-  { id: "http", label: "HTTP request", description: "Call any web address", icon: Webhook },
-  { id: "ai", label: "AI step", description: "Summarise or write text", icon: Sparkles },
-  { id: "slack", label: "Slack message", description: "Post to a channel", icon: MessageSquare },
-  { id: "gmail", label: "Send email", description: "Send with Gmail", icon: Mail },
-  { id: "delay", label: "Wait", description: "Pause before the next step", icon: Clock },
-];
+export const STEP_OPTIONS = NODE_DEFINITIONS.map((n) => ({ id: n.type, label: n.name, description: n.description, icon: NODE_ICONS[n.type]! }));
 
 export type Mode = "mock" | "live";
 

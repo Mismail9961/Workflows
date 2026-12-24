@@ -16,5 +16,6 @@ With Docker Desktop on Linux, start it first and select it: `docker context use 
 
 Emails, such as the link to confirm a new account, are printed in the terminal running `pnpm dev`.
 
-Status: step 3 of 11. Accounts, workspaces, invitations and roles are real. Automations, runs,
+Status: step 4 of 11. Accounts, workspaces, invitations and roles are real, and so are the 13 step
+types with their settings and checks. Building and running automations comes next: automations, runs,
 connections, templates and usage still show sample data.

@@ -61,3 +61,13 @@
   Without that setting, sending fails instead of quietly logging private links.
 - **Attempts are limited** per email or person and per address, over 15 minutes (`auth_allow_attempt`).
   This relies on the hosting proxy setting `x-forwarded-for`.
+- **Data between steps is merged by name.** Each step sees every earlier output; the latest value of a
+  name wins, and `{{steps.<id>.<name>}}` reaches one step exactly. "Ask AI" saves under a name you choose.
+- **`lib/workflow/registry.ts` is the list of steps.** The database catalog mirrors it (tested). Steps get
+  network, AI and logins only through `StepContext`, so they cannot reach secrets or the network directly.
+- **In web addresses, `{{ }}` cannot be used in the host,** and headers that hold keys are refused.
+  Keys belong in a connection, never in the automation itself.
+- **`safeFetch` checks the address while connecting,** so a changing DNS answer cannot reach a private one.
+- **Mock runs execute logic steps for real** and use sample output for apps, AI, waits and approvals.
+- **Rejecting an approval ends the run.** A separate "rejected" path is not in the MVP.
+- **Added dependency `croner`** (no dependencies of its own) to read schedules, including clock changes.
