@@ -20,7 +20,7 @@ function contrast(a: string, b: string): number {
 describe.each(["light", "dark"] as const)("%s theme tokens", (theme) => {
   const base = tokens.color.semantic[theme] as Record<string, string>;
   const colors: Record<string, string> = { ...base, ...tokens.color.status[theme] };
-  const text = ["foreground", "muted-foreground", "subtle-foreground", "success", "warning", "danger", "info", "running", "waiting"];
+  const text = ["foreground", "accent", "muted-foreground", "subtle-foreground", "success", "warning", "danger", "info", "running", "waiting"];
   const surfaces = ["background", "surface", "muted"];
 
   it.each(text.flatMap((t) => surfaces.map((s) => [t, s] as const)))("%s on %s is at least 4.5:1", (t, s) => {
@@ -29,6 +29,10 @@ describe.each(["light", "dark"] as const)("%s theme tokens", (theme) => {
 
   it("primary button text is readable", () => {
     expect(contrast(colors["primary-foreground"]!, colors["primary"]!)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("accent button text is readable", () => {
+    expect(contrast(colors["accent-foreground"]!, colors["accent"]!)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("form control borders reach 3:1 on the background", () => {

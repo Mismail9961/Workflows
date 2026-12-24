@@ -26,7 +26,7 @@ const preset: Partial<Config> = {
     transitionDuration: { DEFAULT: "var(--duration-base)", fast: "var(--duration-fast)", base: "var(--duration-base)", slow: "var(--duration-slow)" },
     transitionTimingFunction: { DEFAULT: "var(--ease)", standard: "var(--ease)" },
     extend: {
-      fontFamily: { sans: [tokens.font.sans], mono: [tokens.font.mono], serif: [tokens.font.serif] },
+      fontFamily: { sans: [tokens.font.sans], mono: [tokens.font.mono] },
       spacing: { sidebar: "var(--sidebar-width)", topbar: "var(--topbar-height)", touch: "var(--touch-target)" },
       minHeight: { touch: "var(--touch-target)" },
       minWidth: { touch: "var(--touch-target)" },

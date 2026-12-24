@@ -44,7 +44,8 @@ MVP (Phase 0 + 1) of an AI Automation Platform. Full spec:
 13. Template gallery that clones into the workspace.
 
 ## UI
-Black and white, thin borders, generous spacing; color only for status. Tokens live in
+Black and white, thin borders, generous spacing; color only for status, plus one blue accent for
+labels, active states and calls to action. Tokens live in
 `app/globals.css` and `tailwind.config.ts`. Every page needs loading, empty (with next action),
 error (with retry) and mobile layouts. Plain language, no jargon like "IR" or "orchestrator".
 Keyboard accessible, visible focus, ARIA labels, contrast at least 4.5:1.

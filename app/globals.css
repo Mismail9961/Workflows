@@ -37,9 +37,6 @@
     box-shadow: var(--shadow-3);
     border-color: rgb(var(--border-strong));
   }
-  .accent {
-    @apply font-serif font-normal italic tracking-normal;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

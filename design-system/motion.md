@@ -16,5 +16,6 @@ Rules: animate only color, opacity, shadow and transform. No bounce. Looping is 
 | `animate-flow` | Dashed line between steps in example automations. |
 | `animate-marquee` | The landing page "works with" strip. Duplicate content is `aria-hidden`. |
 | `hover-lift` (utility) | Clickable cards rise 3px and gain `shadow-lg`. |
+| Plane lift (landing layers) | The hovered layer rises 14px and turns accent. Decorative only. |
 
 Entrances only set their starting point in `from`, so every element ends in its own style. `prefers-reduced-motion: reduce` shortens every animation and transition to ~0ms (global rule in `app/globals.css`). Information must never depend on motion, and nothing starts hidden for an animation to reveal.

@@ -10,12 +10,12 @@ const STEPS = [
 /** Product preview for the hero. The `dark` class pins it to the dark theme tokens, so it reads as a screen in both themes. */
 export function FlowPreview() {
   return (
-    <div className="dark mx-auto mt-16 w-full max-w-5xl animate-rise rounded-2xl bg-background p-3 text-foreground shadow-lg [animation-delay:360ms]">
-      <div className="overflow-hidden rounded-xl border bg-surface text-left">
+    <div className="dark mx-auto mt-16 w-full max-w-5xl animate-rise border bg-background/80 p-2 text-foreground shadow-lg backdrop-blur [animation-delay:360ms]">
+      <div className="overflow-hidden border bg-surface text-left">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5 text-sm text-muted-foreground">
           <span className="flex items-center gap-2">
             <span className="font-medium text-foreground">Daily sales summary</span>
-            <span className="rounded-md border border-border-strong px-1.5 font-mono text-xs">v3</span>
+            <span className="border border-border-strong px-1.5 font-mono text-xs">v3</span>
           </span>
           <span className="flex items-center gap-2">
             <span aria-hidden className="size-2 animate-pulse rounded-full bg-running" />
@@ -27,7 +27,7 @@ export function FlowPreview() {
             <li key={s.kind} className="flex flex-col md:flex-1 md:flex-row md:items-center">
               <div
                 className={cn(
-                  "flex-1 rounded-lg border p-4",
+                  "flex-1 border p-4",
                   s.state === "Running" ? "border-running bg-running/10" : s.state === "Waiting" ? "border-dashed border-border-strong" : "bg-background",
                 )}
               >

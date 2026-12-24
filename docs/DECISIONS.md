@@ -31,10 +31,13 @@
   replaced by these in step 11. Their step settings are checked against real schemas in step 4.
 - **Migrations may still be edited** while nothing is deployed. After editing one, reset the local
   database with `docker compose down -v && pnpm db:setup` (this deletes local data).
-- **Premium redesign (requested).** Same black-and-white rules, with more contrast and space:
-  a dark sidebar in both themes, pill buttons, larger radii (cards 20px), large tight headlines,
-  and italic Instrument Serif for accent words only. The serif comes from `next/font/google`,
-  which downloads it at build time and serves it from the app (no font request at runtime).
+- **Technical redesign (requested, replaces the first premium pass).** Sharp corners (2–8px),
+  ruled columns with grid lines, mono uppercase labels, "/ Title /" headings, two-part arrow
+  buttons, numbered FAQ, and dark hero, closing band and footer. Sans and mono only; the serif
+  from the first pass was removed.
+- **One accent color (requested).** Blue (`accent`, #1a56ff light, #6b8cff dark) is allowed for
+  labels, active states, focus rings and primary calls to action. This relaxes the
+  "color only for status" rule; status colors are unchanged. `tokens.test.ts` checks its contrast.
 - **Dark showcase panels use the `dark` class** (hero preview, sign-in panel, dashboard prompt), so
   they use the dark theme tokens in both themes instead of hard-coded colors.
 - **Motion was widened on request**: entrances, hovers and two marketing-only loops (see
