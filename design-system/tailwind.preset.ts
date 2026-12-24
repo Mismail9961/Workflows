@@ -37,6 +37,9 @@ const preset: Partial<Config> = {
         grow: { from: { transform: "scaleX(0)" } },
         flow: { to: { strokeDashoffset: "-24" } },
         marquee: { to: { transform: "translateX(-50%)" } },
+        drift: { to: { transform: "translate3d(var(--drift-x, 80px), var(--drift-y, -60px), 0) scale(1.15)" } },
+        "grid-pan": { to: { backgroundPosition: "0 64px" } },
+        beam: { from: { transform: "translateX(-30vw)" }, to: { transform: "translateX(130vw)" } },
       },
       // Entrances end in the element's own style, so reduced motion (globals.css) leaves everything visible.
       animation: {
@@ -44,6 +47,9 @@ const preset: Partial<Config> = {
         grow: "grow 1.2s var(--ease) both",
         flow: "flow 1.1s linear infinite",
         marquee: "marquee 40s linear infinite",
+        drift: "drift 16s ease-in-out infinite alternate",
+        "grid-pan": "grid-pan 2.4s linear infinite",
+        beam: "beam 7s linear infinite",
       },
     },
   },

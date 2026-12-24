@@ -7,7 +7,7 @@
 | `duration-slow` | 320ms | Meters, large layout changes |
 | `ease-standard` (default) | `cubic-bezier(0.2, 0, 0, 1)` | Everything |
 
-Rules: animate only color, opacity, shadow and transform. No bounce. Looping is limited to the loading skeleton/spinner, the "running" dot, and two marketing-only decorations: the "works with" strip (`animate-marquee`) and the dashed connector lines in example automations (`animate-flow`).
+Rules: animate only color, opacity, shadow and transform. No bounce. Looping is limited to the loading skeleton/spinner, the "running" dot, and marketing-only decorations: the "works with" strip (`animate-marquee`), the dashed connector lines in example automations (`animate-flow`), and the hero background (`animate-drift`, `animate-grid-pan`, `animate-beam`).
 
 | Animation | Use |
 |---|---|
@@ -15,6 +15,9 @@ Rules: animate only color, opacity, shadow and transform. No bounce. Looping is 
 | `animate-grow` | Meters and budget bars filling from the left. |
 | `animate-flow` | Dashed line between steps in example automations. |
 | `animate-marquee` | The landing page "works with" strip. Duplicate content is `aria-hidden`. |
+| `animate-drift` | Hero only: blurred light drifting slowly. Set `--drift-x`/`--drift-y` per blob. |
+| `animate-grid-pan` | Hero only: the grid floor scrolling toward the viewer. |
+| `animate-beam` | Hero only: light pulses along thin lines. Hidden under reduced motion. |
 | `hover-lift` (utility) | Clickable cards rise 3px and gain `shadow-lg`. |
 | Plane lift (landing layers) | The hovered layer rises 14px and turns accent. Decorative only. |
 
