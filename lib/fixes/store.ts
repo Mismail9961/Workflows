@@ -32,7 +32,7 @@ async function load(member: Member, runId: string): Promise<Failure | null> {
       join workflow_drafts d on d.workspace_id = w.workspace_id and d.workflow_id = w.id
       left join workflow_versions v on v.workspace_id = r.workspace_id and v.id = r.version_id
       left join incoming_events e on e.workspace_id = r.workspace_id and e.id = r.event_id
-      where r.workspace_id = ${ws} and r.id = ${runId} and r.status = 'failed'`;
+      where r.workspace_id = ${ws} and r.id = ${runId} and r.status = 'failed' and r.data_deleted_at is null`;
     const graph = r?.graph as Graph | undefined;
     const node = graph?.nodes.find((n) => n.id === r!.error?.nodeId);
     if (!r || !graph || !node || !findNode(node.type, node.typeVersion)) return null;

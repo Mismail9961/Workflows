@@ -8,7 +8,7 @@ import { RecentChats } from "./recent-chats";
 import { progressOf, RequirementList } from "./requirement-list";
 import { useBuilder } from "./use-builder";
 
-export function Builder({ initial, recent }: { initial: ChatView | null; recent: ChatSummary[] }) {
+export function Builder({ initial, recent, goal }: { initial: ChatView | null; recent: ChatSummary[]; /** Typed before the first message, on the welcome page. */ goal: string }) {
   const state = useBuilder(initial);
   const { chat, stage, busy } = state;
   if (stage === "plan") return <PlanPreview state={state} />;
@@ -30,9 +30,9 @@ export function Builder({ initial, recent }: { initial: ChatView | null; recent:
         </details>
       )}
       <section aria-label="Chat" className="flex h-[60dvh] min-h-96 min-w-0 flex-col rounded-lg border px-4 lg:h-[calc(100dvh-14rem)]">
-        <ChatPanel state={state} />
+        <ChatPanel state={state} goal={initial ? "" : goal} />
       </section>
-      <aside className="space-y-4">
+      <aside aria-label="Checklist" className="space-y-4">
         <div className="hidden rounded-lg border p-4 lg:block"><RequirementList items={items} /></div>
         {review}
         {!chat && <RecentChats chats={recent} />}

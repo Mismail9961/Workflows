@@ -141,3 +141,10 @@
   settings, and only the names and kinds of the data, never the values.
 - **A fix can change the settings of the failed step only,** never the account. It goes into the draft after approval, and is
   refused when the step was changed after the run.
+- **Templates are files in `db/seed/templates`,** loaded into a read-only table by `pnpm db:seed`. Tests check that each one is complete.
+  Copying makes an ordinary draft in the person's time zone; accounts and places to send to are left open.
+- **Finished runs lose their details after 7 days and disappear after 30,** as the spec suggests. An owner can change both in Settings.
+  The worker cleans up every hour. Costs and the audit log stay. A run without details cannot be retried.
+- **The API keys tab was removed.** It was a mock-up and is not in the MVP list.
+- **The goal from the welcome page waits in the browser tab** and only fills the builder's box; the person still presses Send.
+- **Search loads automations, the last 20 runs and templates when it opens** and filters them in the browser.

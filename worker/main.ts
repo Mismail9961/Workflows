@@ -2,6 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import postgres from "postgres";
 import { loadEnv } from "@/lib/db/env";
 import { requireEnv } from "@/lib/env";
+import { cleanUp } from "./cleanup";
 import { sendAlerts } from "./emails";
 import { claim, work } from "./queue";
 import { liveServices } from "./services";
@@ -21,6 +22,7 @@ async function watchTriggers() {
   while (!stopping) {
     await startDue(sql).catch(problem);
     await sendAlerts(sql).catch(problem);
+    await cleanUp(sql).catch(problem);
     await sleep(1000);
   }
 }

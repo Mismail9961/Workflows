@@ -12,18 +12,94 @@
   "graph": {
     "schemaVersion": "1.0",
     "name": "Scheduled report",
-    "trigger": { "nodeId": "step-1" },
+    "trigger": {
+      "nodeId": "step-1"
+    },
     "nodes": [
-      {"id": "step-1", "type": "trigger.schedule", "typeVersion": 1, "position": {"x": 0, "y": 0}, "config": {"cron": "0 8 * * *", "timezone": "UTC"}},
-      {"id": "step-2", "type": "http.request", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"method": "GET", "url": "https://api.example.com/report"}},
-      {"id": "step-3", "type": "ai.model", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"prompt": "Summarise this data for a morning report: {{body}}", "saveAs": "summary"}},
-      {"id": "step-4", "type": "gmail.send", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"connectionId": "", "to": "", "subject": "Morning report", "body": "{{summary}}"}}
+      {
+        "id": "step-1",
+        "type": "trigger.schedule",
+        "typeVersion": 1,
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "label": "Every morning at 8:00",
+        "config": {
+          "cron": "0 8 * * *",
+          "timezone": "UTC"
+        }
+      },
+      {
+        "id": "step-2",
+        "type": "http.request",
+        "typeVersion": 1,
+        "position": {
+          "x": 280,
+          "y": 0
+        },
+        "label": "Fetch the numbers",
+        "config": {
+          "method": "GET",
+          "url": ""
+        }
+      },
+      {
+        "id": "step-3",
+        "type": "ai.model",
+        "typeVersion": 1,
+        "position": {
+          "x": 560,
+          "y": 0
+        },
+        "label": "Summarise them with AI",
+        "config": {
+          "prompt": "Summarise this data for a morning report: {{body}}",
+          "saveAs": "summary"
+        }
+      },
+      {
+        "id": "step-4",
+        "type": "gmail.send",
+        "typeVersion": 1,
+        "position": {
+          "x": 840,
+          "y": 0
+        },
+        "label": "Email the report",
+        "config": {
+          "connectionId": "",
+          "to": "",
+          "subject": "Morning report",
+          "body": "{{summary}}"
+        }
+      }
     ],
     "edges": [
-      {"id": "edge-1", "source": "step-1", "sourcePort": "out", "target": "step-2", "targetPort": "in"},
-      {"id": "edge-2", "source": "step-2", "sourcePort": "out", "target": "step-3", "targetPort": "in"},
-      {"id": "edge-3", "source": "step-3", "sourcePort": "out", "target": "step-4", "targetPort": "in"}
+      {
+        "id": "edge-1",
+        "source": "step-1",
+        "sourcePort": "out",
+        "target": "step-2",
+        "targetPort": "in"
+      },
+      {
+        "id": "edge-2",
+        "source": "step-2",
+        "sourcePort": "out",
+        "target": "step-3",
+        "targetPort": "in"
+      },
+      {
+        "id": "edge-3",
+        "source": "step-3",
+        "sourcePort": "out",
+        "target": "step-4",
+        "targetPort": "in"
+      }
     ],
-    "settings": { "timezone": "UTC" }
+    "settings": {
+      "timezone": "UTC"
+    }
   }
 }

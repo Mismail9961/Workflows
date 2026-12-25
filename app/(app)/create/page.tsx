@@ -8,13 +8,14 @@ import { getChat, listChats } from "@/lib/builder/store";
 
 export const metadata: Metadata = { title: "Create automation" };
 
-export default async function CreatePage({ searchParams }: { searchParams: Promise<{ chat?: string | string[] }> }) {
+export default async function CreatePage({ searchParams }: { searchParams: Promise<{ chat?: string | string[]; goal?: string | string[] }> }) {
   const member = await requirePageAccess("workflow.create");
-  const id = idSchema.safeParse((await searchParams).chat).data;
+  const { chat: chatId, goal } = await searchParams;
+  const id = idSchema.safeParse(chatId).data;
   const [chat, recent] = await Promise.all([id ? getChat(member, id) : null, listChats(member)]);
   return (
     <PageShell title="Create automation" description="Answer a few questions. We will show you the plan before building anything." action={<NewAutomationButton />}>
-      <Builder key={chat?.id ?? "new"} initial={chat} recent={recent} />
+      <Builder key={chat?.id ?? "new"} initial={chat} recent={recent} goal={typeof goal === "string" ? goal.slice(0, 1000) : ""} />
     </PageShell>
   );
 }

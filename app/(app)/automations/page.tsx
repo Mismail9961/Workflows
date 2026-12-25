@@ -17,7 +17,7 @@ export default async function AutomationsPage() {
   const member = await requirePageAccess("workflow.view");
   const items = await listAutomations(member);
   const canCreate = can(member, "workflow.create");
-  const actions = canCreate && <div className="flex flex-wrap gap-2"><NewAutomationButton>Empty canvas</NewAutomationButton><Button asChild><Link href="/create">Create automation</Link></Button></div>;
+  const actions = canCreate && <div className="flex flex-wrap gap-2"><Button asChild variant="ghost"><Link href="/templates">Browse templates</Link></Button><NewAutomationButton>Empty canvas</NewAutomationButton><Button asChild><Link href="/create">Create automation</Link></Button></div>;
   return (
     <PageShell title="Automations" description="Everything you have built." action={items.length > 0 && actions}>
       {items.length > 0 && <AutomationList items={items.map(({ updatedAt, ...a }) => ({ ...a, updated: timeAgo(updatedAt) }))} />}

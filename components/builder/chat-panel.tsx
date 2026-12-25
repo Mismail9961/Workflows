@@ -13,8 +13,8 @@ const EXAMPLES = [
   "When my shop sends a new order, add it to a Google Sheet.",
 ];
 
-export function ChatPanel({ state: { chat, sending, busy, error, send, answerAgain } }: { state: BuilderState }) {
-  const [text, setText] = useState("");
+export function ChatPanel({ state: { chat, sending, busy, error, send, answerAgain }, goal }: { state: BuilderState; goal: string }) {
+  const [text, setText] = useState(goal);
   const log = useRef<HTMLDivElement>(null);
   const messages = chat?.messages ?? [];
   const waiting = busy === "message";

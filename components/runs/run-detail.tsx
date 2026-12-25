@@ -38,6 +38,7 @@ export function RunDetail({ run, fix, canCancel, canRetry }: { run: RunView; fix
         </div>
       </div>
       {run.delayed && <p role="status" className="text-sm text-muted-foreground">{DELAYED}</p>}
+      {run.dataDeleted && <p className="text-sm text-muted-foreground">The details and log of this run were deleted because of its age, so it cannot be retried.</p>}
       {run.error && (
         <div className="flex gap-3 rounded-lg border border-danger/30 bg-danger/[0.06] p-4 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />

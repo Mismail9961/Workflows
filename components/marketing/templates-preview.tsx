@@ -2,9 +2,9 @@ import { ArrowButton } from "@/components/ui/arrow-button";
 import { SectionFrame } from "./section-frame";
 
 const TEMPLATES = [
-  { title: "Daily email digest", text: "Summarise new items and email them every morning.", apps: ["Schedule", "AI", "Gmail"] },
-  { title: "Alert to Slack", text: "Post to a channel when something happens.", apps: ["Webhook", "Slack"] },
-  { title: "Add form answers to a sheet", text: "Save each new submission as a row.", apps: ["Webhook", "Sheets"] },
+  { title: "Scheduled report", text: "Fetch data every morning, summarise it and email the report.", apps: ["Schedule", "AI", "Gmail"] },
+  { title: "Sort new emails", text: "Classify an incoming email, log it in a sheet and tell Slack.", apps: ["AI", "Sheets", "Slack"] },
+  { title: "Approved support replies", text: "Draft a reply with AI and send it once you approve.", apps: ["AI", "Approval", "Gmail"] },
 ];
 
 export function TemplatesPreview() {

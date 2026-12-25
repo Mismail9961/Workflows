@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ApiKeysTab } from "./api-keys-tab";
+import type { Retention } from "@/lib/team/retention-days";
 import { AuditLogTab, type AuditRow } from "./audit-log-tab";
 import { ProfileTab } from "./profile-tab";
 import { RetentionTab } from "./retention-tab";
@@ -14,11 +14,12 @@ type SettingsTabsProps = {
   devices: DeviceRow[];
   workspaceName: string;
   canManageWorkspace: boolean;
+  retention: Retention;
   /** Null when the role may not see it. */
   events: AuditRow[] | null;
 };
 
-export function SettingsTabs({ user, devices, workspaceName, canManageWorkspace, events }: SettingsTabsProps) {
+export function SettingsTabs({ user, devices, workspaceName, canManageWorkspace, retention, events }: SettingsTabsProps) {
   const tabs: [string, string, ReactNode][] = [
     ["profile", "Profile", <ProfileTab key="profile" {...user} />],
     ["security", "Security", <SecurityTab key="security" devices={devices} />],
@@ -26,8 +27,7 @@ export function SettingsTabs({ user, devices, workspaceName, canManageWorkspace,
   if (canManageWorkspace) {
     tabs.push(
       ["workspace", "Workspace", <WorkspaceTab key={workspaceName} name={workspaceName} />],
-      ["retention", "Retention", <RetentionTab key="retention" />],
-      ["keys", "API keys", <ApiKeysTab key="keys" />],
+      ["retention", "Retention", <RetentionTab key="retention" saved={retention} />],
     );
   }
   if (events) tabs.push(["audit", "Audit log", <AuditLogTab key="audit" events={events} />]);

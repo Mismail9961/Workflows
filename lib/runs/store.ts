@@ -22,7 +22,7 @@ export type StepView = {
 };
 export type RunView = RunRow & {
   workflowId: string; error?: string; cost: string; startedBy: string; active: boolean; retryable: boolean;
-  steps: StepView[]; logs: string[]; approvalId?: string; /** Due for a while, but no worker took it. */ delayed: boolean; /** What retrying would do for real, if anything. */ retryEffect?: string;
+  steps: StepView[]; logs: string[]; approvalId?: string; /** Due for a while, but no worker took it. */ delayed: boolean; /** Too old: what went through it is gone. */ dataDeleted: boolean; /** What retrying would do for real, if anything. */ retryEffect?: string;
 };
 
 const COLUMNS = (tx: Parameters<Parameters<typeof dbAs>[1]>[0]) => tx`r.id, w.name, r.workflow_id, r.mode, r.status, r.created_at, r.started_at, r.finished_at`;
@@ -60,7 +60,7 @@ export async function countRuns(member: Member): Promise<RunCounts> {
 export async function getRun(member: Member, id: string): Promise<RunView | null> {
   return dbAs(member, async (tx) => {
     const ws = member.workspaceId;
-    const [run] = await tx`select ${COLUMNS(tx)}, r.error, r.cost_micros, case r.trigger_source when 'webhook' then 'a webhook' when 'schedule' then 'its schedule' else coalesce(u.name, 'a former member') end as started_by, coalesce(e.payload, '{}') as payload,
+    const [run] = await tx`select ${COLUMNS(tx)}, r.error, r.data_deleted_at, r.cost_micros, case r.trigger_source when 'webhook' then 'a webhook' when 'schedule' then 'its schedule' else coalesce(u.name, 'a former member') end as started_by, coalesce(e.payload, '{}') as payload,
         coalesce(r.draft_graph, v.graph) as graph
       from execution_runs r join workflows w on w.workspace_id = r.workspace_id and w.id = r.workflow_id
       left join workflow_versions v on v.workspace_id = r.workspace_id and v.id = r.version_id
@@ -77,8 +77,8 @@ export async function getRun(member: Member, id: string): Promise<RunView | null
     const failed = graph.nodes.find((n) => n.id === run.error?.nodeId);
     return {
       ...toRow(run), workflowId: run.workflow_id, error: run.error?.message, startedBy: run.started_by,
-      cost: money(Number(run.cost_micros)), active: isActive(run.status), retryable: canRetry(run.status),
-      steps: showSteps(graph, steps as unknown as StoredStep[], run.payload), approvalId: approval?.id, delayed: !!late,
+      cost: money(Number(run.cost_micros)), active: isActive(run.status), retryable: canRetry(run.status) && !run.data_deleted_at, dataDeleted: !!run.data_deleted_at,
+      steps: showSteps(graph, steps as unknown as StoredStep[], run.payload).map((s) => (run.data_deleted_at ? { ...s, input: "", output: "" } : s)), approvalId: approval?.id, delayed: !!late,
       logs: logs.map((l) => `${(l.created_at as Date).toISOString().slice(11, 23)}  ${(l.level as string).padEnd(5)}  ${l.message}`),
       retryEffect: (run.mode === "live" && failed && findNode(failed.type, failed.typeVersion)?.sideEffect(failed.config)) || undefined,
     };

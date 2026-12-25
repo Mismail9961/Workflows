@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { allowAttempt, changePassword, renameUser } from "@/lib/auth/accounts";
 import { withPermission } from "@/lib/auth/action";
 import { listWorkspaces } from "@/lib/auth/member";
@@ -11,7 +12,12 @@ import { nameSchema, passwordSchema, workspaceNameSchema, type FormResult } from
 import { requireUser, WORKSPACE_COOKIE } from "@/lib/auth/session";
 import { endOtherSessions } from "@/lib/auth/sessions";
 import { acceptInvitation } from "@/lib/team/invitations";
+import { setRetention } from "@/lib/team/retention";
+import { DATA_DAYS, HISTORY_DAYS, type Retention } from "@/lib/team/retention-days";
 import { createWorkspace, deleteWorkspace, renameWorkspace } from "@/lib/team/workspaces";
+
+const retentionSchema = z.object({ data: z.literal(DATA_DAYS, "Choose one of the options."), history: z.literal(HISTORY_DAYS, "Choose one of the options.") })
+  .refine((d) => d.data <= d.history, "Details cannot be kept longer than the runs themselves.");
 
 /** Only a preference: membership is checked again on every request. */
 const openWorkspace = async (id: string) =>
@@ -75,6 +81,15 @@ export async function saveWorkspace(data: FormData): Promise<FormResult> {
     if (!name.success) return { errors: { name: name.error.issues[0]!.message } };
     await renameWorkspace(member, name.data);
     return { notice: "Workspace saved" };
+  });
+}
+
+export async function saveRetention(input: Retention): Promise<FormResult> {
+  return withPermission("workspace.manage", async (member) => {
+    const days = retentionSchema.safeParse(input);
+    if (!days.success) return { error: days.error.issues[0]!.message };
+    await setRetention(member, days.data);
+    return { notice: "Saved" };
   });
 }
 

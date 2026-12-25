@@ -43,6 +43,6 @@ While the Google app is in "Testing", Google ends access after 7 days, so you ha
 A published automation that starts with a webhook has its own secret address, shown on its page. Other apps send JSON there with POST.
 An `Idempotency-Key` header stops the same event from running twice. On your own computer the address only works from that computer.
 
-Status: step 10 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history, approvals, the
-AI builder, connections, publishing, budgets, alerts and suggested fixes are real. Templates still show sample data.
+Status: step 11 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history, approvals, the
+AI builder, connections, publishing, budgets, alerts and suggested fixes and templates are real.
 Alert emails are printed by the worker until an email service is set up.

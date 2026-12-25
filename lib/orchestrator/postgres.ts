@@ -49,6 +49,8 @@ export const orchestrator: WorkflowOrchestrator = {
   async retry(tx, ws, runId) {
     const status = await lockRun(tx, ws, runId);
     if (status !== "failed" && status !== "timed_out") return false;
+    const [old] = await tx`select 1 from execution_runs where workspace_id = ${ws} and id = ${runId} and data_deleted_at is not null`;
+    if (old) return false; // finished steps have no results left to continue with
     await reserveFor(tx, ws, runId);
     await tx`update execution_runs set status = 'queued', error = null, finished_at = null, active_ms = 0 where workspace_id = ${ws} and id = ${runId}`;
     await log(tx, ws, runId, "info", "Retry started. Finished steps are not repeated");

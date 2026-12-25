@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </a>
       <Sidebar permissions={member.permissions} />
       <div className="md:pl-sidebar">
-        <Topbar user={{ name: user.name, email: user.email }} workspaces={workspaces} currentId={member.workspaceId} alerts={alerts} />
+        <Topbar user={{ name: user.name, email: user.email }} workspaces={workspaces} currentId={member.workspaceId} alerts={alerts} permissions={member.permissions} />
         <main id="content" className="pb-20 md:pb-0">{children}</main>
       </div>
       <BottomTabs permissions={member.permissions} />

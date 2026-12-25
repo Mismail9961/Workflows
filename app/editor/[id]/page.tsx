@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Editor" };
 export default async function EditorPage({ params }: { params: Promise<{ id: string }> }) {
   const member = await requirePageAccess("workflow.edit");
   const { id } = await params;
-  if (!idSchema.safeParse(id).success || !(await getAutomation(member, id))) notFound();
-  return <EditorLoader id={id} />;
+  const found = idSchema.safeParse(id).success ? await getAutomation(member, id) : null;
+  if (!found) notFound();
+  return <main><h1 className="sr-only">Edit {found.name}</h1><EditorLoader id={id} /></main>;
 }

@@ -12,18 +12,99 @@
   "graph": {
     "schemaVersion": "1.0",
     "name": "Receive, reshape and store",
-    "trigger": { "nodeId": "step-1" },
+    "trigger": {
+      "nodeId": "step-1"
+    },
     "nodes": [
-      {"id": "step-1", "type": "trigger.webhook", "typeVersion": 1, "position": {"x": 0, "y": 0}, "config": {}},
-      {"id": "step-2", "type": "data.transform", "typeVersion": 1, "position": {"x": 280, "y": 0}, "config": {"fields": {"name": "{{name}}"}}},
-      {"id": "step-3", "type": "http.request", "typeVersion": 1, "position": {"x": 560, "y": 0}, "config": {"method": "POST", "url": "https://api.example.com/items", "body": "{\"name\": \"{{name}}\"}"}},
-      {"id": "step-4", "type": "sheets.append_row", "typeVersion": 1, "position": {"x": 840, "y": 0}, "config": {"connectionId": "", "spreadsheetId": "", "sheet": "Log", "values": ["{{name}}"]}}
+      {
+        "id": "step-1",
+        "type": "trigger.webhook",
+        "typeVersion": 1,
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "label": "Website sends data",
+        "config": {
+          "sample": "{\n  \"name\": \"Sam Lee\",\n  \"email\": \"sam@example.com\"\n}"
+        }
+      },
+      {
+        "id": "step-2",
+        "type": "data.transform",
+        "typeVersion": 1,
+        "position": {
+          "x": 280,
+          "y": 0
+        },
+        "label": "Keep what you need",
+        "config": {
+          "fields": {
+            "customer": "{{name}}",
+            "email": "{{email}}"
+          }
+        }
+      },
+      {
+        "id": "step-3",
+        "type": "http.request",
+        "typeVersion": 1,
+        "position": {
+          "x": 560,
+          "y": 0
+        },
+        "label": "Send it to your service",
+        "config": {
+          "method": "POST",
+          "url": "",
+          "body": "{\"name\": \"{{customer}}\", \"email\": \"{{email}}\"}"
+        }
+      },
+      {
+        "id": "step-4",
+        "type": "sheets.append_row",
+        "typeVersion": 1,
+        "position": {
+          "x": 840,
+          "y": 0
+        },
+        "label": "Add it to the sheet",
+        "config": {
+          "connectionId": "",
+          "spreadsheetId": "",
+          "sheet": "Log",
+          "values": [
+            "{{customer}}",
+            "{{email}}"
+          ]
+        }
+      }
     ],
     "edges": [
-      {"id": "edge-1", "source": "step-1", "sourcePort": "out", "target": "step-2", "targetPort": "in"},
-      {"id": "edge-2", "source": "step-2", "sourcePort": "out", "target": "step-3", "targetPort": "in"},
-      {"id": "edge-3", "source": "step-3", "sourcePort": "out", "target": "step-4", "targetPort": "in"}
+      {
+        "id": "edge-1",
+        "source": "step-1",
+        "sourcePort": "out",
+        "target": "step-2",
+        "targetPort": "in"
+      },
+      {
+        "id": "edge-2",
+        "source": "step-2",
+        "sourcePort": "out",
+        "target": "step-3",
+        "targetPort": "in"
+      },
+      {
+        "id": "edge-3",
+        "source": "step-3",
+        "sourcePort": "out",
+        "target": "step-4",
+        "targetPort": "in"
+      }
     ],
-    "settings": { "timezone": "UTC" }
+    "settings": {
+      "timezone": "UTC"
+    }
   }
 }

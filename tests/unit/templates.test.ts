@@ -3,12 +3,12 @@ import { readTemplates } from "@/lib/db/seed";
 import { graphSchema } from "@/lib/workflow/graph";
 import { findNode } from "@/lib/workflow/registry";
 import { runStep } from "@/lib/workflow/run-step";
+import { startData } from "@/lib/workflow/sample";
 import { buildData, type StepOutput } from "@/lib/workflow/template";
 import { validateGraph } from "@/lib/workflow/validate";
 
 // What a person fills in after copying a template. Anything else missing is a mistake in the template.
-const TO_FILL_IN = ["connectionId", "spreadsheetId", "channel", "to"];
-const INCOMING = { name: "Sam", email: "sam@example.com", from: "sam@example.com", subject: "Hi", body: "Hello", message: "Help", issue: { body: "It broke", number: 7 } };
+const TO_FILL_IN = ["connectionId", "spreadsheetId", "channel", "to", "url"];
 
 describe("starter templates", () => {
   const templates = readTemplates();
@@ -30,8 +30,8 @@ describe("starter templates", () => {
     const earlier: StepOutput[] = [];
     const sent = { status: 200, body: { ok: true, id: "1" } };
     for (const node of graph.nodes) {
-      for (const field of TO_FILL_IN) if (node.config[field] === "") node.config[field] = field === "to" ? "me@example.com" : "sample-value";
-      const data = earlier.length ? buildData(earlier) : INCOMING;
+      for (const field of TO_FILL_IN) if (node.config[field] === "") node.config[field] = field === "to" ? "me@example.com" : field === "url" ? "https://api.example.com/x" : "sample-value";
+      const data = earlier.length ? buildData(earlier) : startData(node);
       const result = await runStep(node, "live", { data, http: async () => sent, ai: async () => "text", authHeaders: async () => ({}) });
       earlier.push({ nodeId: node.id, output: result.kind === "done" ? result.output : {} });
     }
