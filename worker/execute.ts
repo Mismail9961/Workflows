@@ -2,14 +2,14 @@ import { redactText, storable } from "@/lib/security/redact";
 import { StepError, type StepResult } from "@/lib/workflow/node";
 import { runStep } from "@/lib/workflow/run-step";
 import type { Next } from "./engine";
-import type { Services } from "./services";
+import type { Access, Services } from "./services";
 
 export type Outcome = { result: StepResult | StepError; elapsedMs: number; costMicros: number };
 
 /** Runs one step within the run's remaining time and data size. Never throws. */
-export async function execute(next: Next, services: Services): Promise<Outcome> {
+export async function execute(next: Next, services: Services, access: Access): Promise<Outcome> {
   const started = performance.now();
-  const { context, costMicros } = services(next.data, next.remainingMs);
+  const { context, costMicros } = services(next.data, next.remainingMs, access);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tooLong = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new StepError("This step took too long.")), next.remainingMs);

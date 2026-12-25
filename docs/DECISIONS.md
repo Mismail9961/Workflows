@@ -92,4 +92,15 @@
 - **Step results are stored as they are, because later steps need them,** and hidden (`lib/security/redact.ts`) whenever
   they are shown. Logs and errors are redacted before they are saved.
 - **Next.js no longer prints action arguments** in development, because they can hold passwords and keys.
-- **Live tests run a copy of the saved draft.** AI and app steps cannot run live until steps 7 and 8.
+- **Live tests run a copy of the saved draft.** App steps cannot run live until step 8.
+- **Gemini is the only working AI provider,** because its free plan costs nothing. Anthropic and OpenAI are stubs behind
+  the same interface (`lib/ai`). `AI_PROVIDER` picks one for the whole app; a choice per workspace comes later.
+- **Each AI request may try three Gemini models.** The newest free ones are often overloaded or hang, so steadier ones go first.
+- **A workspace gets 200 AI answers a day,** counted in `ai_usage_ledger`, since everyone shares one free key.
+- **Anything that looks like a password or key is hidden before it is sent to an AI** and before a message is saved.
+- **The AI proposes steps by name; ids, versions, positions and accounts are set by us** (`lib/builder/compile.ts`).
+  Mistakes go back to the AI twice at most. What is still open is shown in the editor like any other unfinished step.
+- **If the plan asks for an approval and the AI leaves it out, nothing is built,** because messages would go out unseen.
+- **A conversation is private to the person who started it.** The finished automation belongs to the workspace.
+- **A new message discards the plan,** so an outdated plan can never be built.
+- **The webhook start has an optional example,** used only for tests. The builder fills it with made-up data.

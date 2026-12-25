@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RunMode } from "@/lib/orchestrator/types";
 import type { Graph } from "@/lib/workflow/graph";
 import { findNode } from "@/lib/workflow/registry";
+import { startData } from "@/lib/workflow/sample";
 import { nameOf, neighbours, reach } from "@/lib/workflow/validate";
 import { parseSample } from "./sample-json";
 import type { TestRun } from "./use-test-run";
@@ -19,7 +20,7 @@ const MODES = [["mock", "Mock"], ["live", "Live"]] as const;
 export function RunModal({ graph, test, open, onOpenChange }: { graph: Graph; test: TestRun; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [mode, setMode] = useState<RunMode>("mock");
   const start = graph.nodes.find((n) => n.id === graph.trigger.nodeId);
-  const example = JSON.stringify((start && findNode(start.type, start.typeVersion)?.fixture.data) ?? {}, null, 2);
+  const example = JSON.stringify(start ? startData(start) : {}, null, 2);
   const [edited, setEdited] = useState<string>();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);

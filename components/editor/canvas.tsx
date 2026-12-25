@@ -2,8 +2,8 @@
 
 import "@xyflow/react/style.css";
 import "./canvas.css";
-import { Background, Controls, MiniMap, ReactFlow, type Connection, type Edge, type OnEdgesChange, type OnNodesChange } from "@xyflow/react";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { Background, Controls, MiniMap, ReactFlow, type Connection, type Edge, type OnEdgesChange, type OnNodesChange, useNodesInitialized, useReactFlow } from "@xyflow/react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { NodeState } from "@/components/platform/node-card";
 import { connect, linkProblem, moveNodes, portsOf, reconnect, type Link } from "@/lib/workflow/edit";
 import type { Graph } from "@/lib/workflow/graph";
@@ -42,6 +42,16 @@ function select(ids: string[], changes: Iterable<{ type: string }>): string[] {
 export function Canvas({ graph, issues, states, selection, onSelect, onOpen, onChange }: CanvasProps) {
   const [sizes, setSizes] = useState<Record<string, { width: number; height: number }>>({});
   const [dragging, setDragging] = useState<Record<string, Point>>({});
+
+  // React Flow's own fitView can run when only the first step has a size, and then shows just that one.
+  const { fitView } = useReactFlow();
+  const measured = useNodesInitialized();
+  const fitted = useRef(false);
+  useEffect(() => {
+    if (!measured || fitted.current) return;
+    fitted.current = true;
+    void fitView(FIT);
+  }, [measured, fitView]);
 
   const nodes = useMemo<StepNodeType[]>(() => graph.nodes.map((n) => {
     const problems = issues.filter((i) => i.level === "error" && i.nodeId === n.id).length;
@@ -98,7 +108,7 @@ export function Canvas({ graph, issues, states, selection, onSelect, onOpen, onC
         onReconnect={(edge, c) => onChange((g) => reconnect(g, edge.id, toLink(c)))}
         isValidConnection={(c) => !linkProblem(graph, toLink(c), "id" in c ? c.id : undefined)}
         deleteKeyCode={null} multiSelectionKeyCode={["Meta", "Control", "Shift"]} connectionRadius={40}
-        fitView fitViewOptions={FIT} attributionPosition="bottom-center" minZoom={0.2} ariaLabelConfig={LABELS}
+        fitViewOptions={FIT} attributionPosition="bottom-center" minZoom={0.2} ariaLabelConfig={LABELS}
       >
         <Background gap={20} />
         <Controls showInteractive={false} position="bottom-right" />

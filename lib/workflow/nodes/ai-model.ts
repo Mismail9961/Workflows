@@ -15,7 +15,7 @@ export const aiModel = defineNode({
     { key: "saveAs", kind: "text", label: "Save the answer as", hint: "Later steps can use it by this name, such as {{answer}}." },
   ],
   defaults: { prompt: "", saveAs: "answer" },
-  sideEffect: () => "Uses your AI allowance.",
+  sideEffect: () => "Sends the text to an AI service and uses your AI allowance.",
   fixture: { config: { prompt: "Summarise: {{message}}", saveAs: "summary" }, data: { message: "Where is my order?" } },
   mock: (config) => ({ [config.saveAs]: "Sample answer from the AI." }),
   async execute(config, { data, ai }) {

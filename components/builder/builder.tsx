@@ -1,34 +1,42 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { BuildProgress } from "./build-progress";
+import type { ChatSummary, ChatView } from "@/lib/builder/store";
 import { ChatPanel } from "./chat-panel";
 import { PlanPreview } from "./plan-preview";
-import { RequirementList } from "./requirement-list";
+import { RecentChats } from "./recent-chats";
+import { progressOf, RequirementList } from "./requirement-list";
+import { useBuilder } from "./use-builder";
 
-type Stage = "chat" | "plan" | "building" | "done";
+export function Builder({ initial, recent }: { initial: ChatView | null; recent: ChatSummary[] }) {
+  const state = useBuilder(initial);
+  const { chat, stage, busy } = state;
+  if (stage === "plan") return <PlanPreview state={state} />;
 
-export function Builder() {
-  const [stage, setStage] = useState<Stage>("chat");
-
-  if (stage === "plan") return <PlanPreview onBack={() => setStage("chat")} onConfirm={() => { setStage("building"); setTimeout(() => setStage("done"), 1800); }} />;
-  if (stage === "building" || stage === "done") return <BuildProgress finished={stage === "done"} />;
-
+  const items = chat?.checklist ?? [];
+  const review = (
+    <div className="space-y-2">
+      <Button className="w-full" variant={chat?.ready ? "primary" : "outline"} disabled={!chat?.ready || Boolean(busy)} onClick={state.openPlan}>Review the plan</Button>
+      {!chat?.ready && <p className="text-sm text-muted-foreground">You can review the plan once the required answers are there.</p>}
+      {chat && <Button className="w-full" variant="ghost" disabled={Boolean(busy)} onClick={state.restart}>Start a new conversation</Button>}
+    </div>
+  );
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <details className="rounded-lg border px-4 py-3 lg:hidden">
-        <summary className="min-h-touch cursor-pointer text-sm font-medium leading-[2.75rem]">Checklist: 3 of 4 required answers</summary>
-        <RequirementList />
-      </details>
-      <section aria-label="Chat" className="flex h-[60dvh] min-h-96 flex-col rounded-lg border px-4 lg:h-[calc(100dvh-14rem)]">
-        <ChatPanel />
+      {items.length > 0 && (
+        <details className="rounded-lg border px-4 py-3 lg:hidden">
+          <summary className="min-h-touch cursor-pointer text-sm font-medium leading-[2.75rem]">Checklist: {progressOf(items)}</summary>
+          <RequirementList items={items} />
+        </details>
+      )}
+      <section aria-label="Chat" className="flex h-[60dvh] min-h-96 min-w-0 flex-col rounded-lg border px-4 lg:h-[calc(100dvh-14rem)]">
+        <ChatPanel state={state} />
       </section>
-      <aside className="hidden space-y-4 lg:block">
-        <div className="rounded-lg border p-4"><RequirementList /></div>
-        <Button variant="outline" className="w-full" onClick={() => setStage("plan")}>Review the plan</Button>
+      <aside className="space-y-4">
+        <div className="hidden rounded-lg border p-4 lg:block"><RequirementList items={items} /></div>
+        {review}
+        {!chat && <RecentChats chats={recent} />}
       </aside>
-      <Button className="lg:hidden" variant="outline" onClick={() => setStage("plan")}>Review the plan</Button>
     </div>
   );
 }

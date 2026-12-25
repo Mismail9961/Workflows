@@ -28,7 +28,7 @@ export async function advance(sql: postgres.Sql, job: Job, services: Services, s
     const next = await inRun((tx) => prepare(tx, job));
     if (next === "again") continue;
     if (!next) return;
-    const outcome = await execute(next, services);
+    const outcome = await execute(next, services, { workspaceId: job.workspaceId, runId: job.runId, db: inRun });
     if (!(await inRun((tx) => saveResult(tx, job, next, outcome)))) return;
   }
 }

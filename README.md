@@ -16,5 +16,8 @@ With Docker Desktop on Linux, start it first and select it: `docker context use 
 
 Emails, such as the link to confirm a new account, are printed in the terminal running `pnpm dev`.
 
-Status: step 6 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history and
-approvals are real. Publishing, connections, templates, usage and the AI builder still show sample data.
+The AI builder and the "Ask AI" step use Google Gemini. Create a free key at https://aistudio.google.com/apikey and set
+`GEMINI_API_KEY` in `.env`. On the free plan Google may use what is sent to improve its products, so use made-up data only.
+
+Status: step 7 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history, approvals and the
+AI builder are real. Publishing, connections, templates and usage still show sample data.
