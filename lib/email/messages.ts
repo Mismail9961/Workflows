@@ -26,3 +26,8 @@ export const sendInvitation = (to: string, token: string, inviter: string, works
   to, subject: `${inviter} invited you to ${workspace}`,
   text: `You have been invited to join ${workspace} as ${role}. The link works for 7 days.\n${link(`/invite/${token}`)}`,
 });
+
+export const sendAlert = (to: string, title: string, body: string, path: string) => sendEmail({
+  to, subject: title.replace(/[\r\n]+/g, " "),
+  text: `${body}\n\nOpen it: ${link(path)}\n\nChoose which emails you get: ${link("/notifications")}`,
+});

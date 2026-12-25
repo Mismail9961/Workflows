@@ -1,3 +1,4 @@
+import { notify } from "@/lib/alerts/notify";
 import type { Tx } from "./types";
 
 type End = { workspaceId: string; runId: string; status: "succeeded" | "failed" | "cancelled" | "timed_out"; error?: { message: string; nodeId?: string } };
@@ -10,8 +11,17 @@ export async function endRun(tx: Tx, { workspaceId: ws, runId, status, error }: 
     where workspace_id = ${ws} and run_id = ${runId} and status in ('running', 'waiting', 'retrying', 'approval_required')`;
   await tx`update approval_requests set status = 'expired' where workspace_id = ${ws} and run_id = ${runId} and status = 'pending'`;
   await tx`update jobs set status = 'done', locked_by = null where workspace_id = ${ws} and run_id = ${runId}`;
+  await tx`update resource_reservations set status = 'settled', released_micros = reserved_micros where workspace_id = ${ws} and run_id = ${runId} and status = 'held'`;
+  if (status === "failed" || status === "timed_out") await alertFailure(tx, ws, runId, error?.message);
   const text = { succeeded: "Run finished", failed: "Run failed", cancelled: "Run stopped", timed_out: "Run took too long and was stopped" }[status];
   await log(tx, ws, runId, status === "succeeded" ? "info" : status === "cancelled" ? "warn" : "error", text);
+}
+
+/** Tests are left out, because someone is watching those. An automation that keeps failing is mentioned once an hour. */
+async function alertFailure(tx: Tx, ws: string, runId: string, message = "Open the run to see what happened.") {
+  const [run] = await tx`select w.id, w.name from execution_runs r join workflows w on w.workspace_id = r.workspace_id and w.id = r.workflow_id
+    where r.workspace_id = ${ws} and r.id = ${runId} and r.trigger_source <> 'test'`;
+  if (run) await notify(tx, { ws, kind: "failed", subject: run.id, link: `/runs/${runId}`, title: `${run.name} failed`, body: message, quietMinutes: 60 });
 }
 
 /** `message` must already be redacted. */

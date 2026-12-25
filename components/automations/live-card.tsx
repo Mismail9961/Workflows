@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { pauseAutomation, replaceWebhookAddress, resumeAutomation, runAutomation } from "@/app/actions/publishing";
 import { ConfirmButton } from "@/components/runs/confirm-button";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,8 @@ export function LiveCard({ automation: { id, status, updated }, live, changed, p
       <div className="flex flex-wrap items-center gap-2"><Badge status={STATUS[status].status}>{STATUS[status].label}</Badge>{live && <span className="text-sm text-muted-foreground">Version {live.version}</span>}</div>
       {!live && <p className="text-sm text-muted-foreground">Changed {updated}. {problems ? `${problems} ${problems === 1 ? "thing" : "things"} to fix before it can be published.` : "Every step is set up. Publish it from the editor."}</p>}
       {live && changed && <p className="text-sm text-muted-foreground">Your draft has changes that are not published yet.</p>}
-      {live && !isLive && <p className="text-sm text-muted-foreground">Nothing starts while it is paused.</p>}
+      {status === "budget_paused" && <p className="text-sm text-muted-foreground">There is not enough budget left this month, so nothing starts. <Link href="/usage" className="text-foreground underline underline-offset-4">Open usage and budgets</Link></p>}
+      {live && status === "paused" && <p className="text-sm text-muted-foreground">Nothing starts while it is paused.</p>}
       {isLive && live?.start === "schedule" && <p className="text-sm">{live.nextRun ? `Runs next on ${live.nextRun}.` : "It has no more times to run."}</p>}
       {live?.start === "webhook" && live.webhookUrl && (
         <CopyField label="Web address" value={live.webhookUrl} hint="Other apps send JSON here with POST. Anyone with this address can start it, so keep it private." />

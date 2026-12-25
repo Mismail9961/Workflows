@@ -1,4 +1,4 @@
-const HIDDEN = "••••••••";
+export const HIDDEN = "••••••••";
 const SECRET_NAME = /pass(word|wd|phrase|code)|secret|token|api[-_]?key|private[-_]?key|authorization|cookie|credential|(^|[-_])(cvv|cvc|ssn|pin)($|[-_])|card[-_]?number/i;
 const PATTERNS: [RegExp, string][] = [
   [/\b(Bearer|Basic)\s+[\w.~+/=-]{8,}/gi, `$1 ${HIDDEN}`],

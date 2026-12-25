@@ -1,3 +1,5 @@
+import { notify } from "@/lib/alerts/notify";
+import { meter } from "@/lib/budget/budget";
 import { endRun, log } from "@/lib/orchestrator/end-run";
 import type { Tx } from "@/lib/orchestrator/types";
 import { redactText } from "@/lib/security/redact";
@@ -17,6 +19,7 @@ export async function saveResult(tx: Tx, job: Job, next: Next, { result, elapsed
   const { workspaceId: ws, runId } = job;
   const { node, stepId } = next;
   const run = await lockRun(tx, job);
+  const cost = next.mode === "live" ? await meter(tx, ws, runId, elapsedMs, costMicros) : 0;
   if (!run) {
     // Cancelled meanwhile. If the step did finish, say so instead of claiming it was stopped.
     if (!(result instanceof StepError) && result.kind === "done") {
@@ -25,7 +28,7 @@ export async function saveResult(tx: Tx, job: Job, next: Next, { result, elapsed
     }
     return false;
   }
-  await tx`update execution_runs set active_ms = active_ms + ${elapsedMs}, cost_micros = cost_micros + ${costMicros} where workspace_id = ${ws} and id = ${runId}`;
+  await tx`update execution_runs set active_ms = active_ms + ${elapsedMs}, cost_micros = cost_micros + ${cost} where workspace_id = ${ws} and id = ${runId}`;
   if (result instanceof StepError) return failStep(tx, job, next.mode, node, { id: stepId, attempt: next.attempt }, result);
 
   const name = nameOf(node);
@@ -39,8 +42,10 @@ export async function saveResult(tx: Tx, job: Job, next: Next, { result, elapsed
   } else {
     const [step] = await tx`update execution_steps set status = 'approval_required', resume_at = now() + make_interval(hours => ${result.expiresInHours})
       where workspace_id = ${ws} and id = ${stepId} returning resume_at`;
-    await tx`insert into approval_requests (workspace_id, run_id, node_id, details, expires_at)
-      values (${ws}, ${runId}, ${node.id}, ${tx.json({ message: redactText(result.message) })}, ${step!.resume_at})`;
+    const [request] = await tx`insert into approval_requests (workspace_id, run_id, node_id, details, expires_at)
+      values (${ws}, ${runId}, ${node.id}, ${tx.json({ message: redactText(result.message) })}, ${step!.resume_at}) returning id`;
+    const [workflow] = await tx`select w.name from execution_runs r join workflows w on w.workspace_id = r.workspace_id and w.id = r.workflow_id where r.workspace_id = ${ws} and r.id = ${runId}`;
+    await notify(tx, { ws, kind: "approval", subject: request!.id, link: `/approvals/${request!.id}`, title: `${workflow!.name} needs your approval`, body: redactText(result.message) });
     await log(tx, ws, runId, "info", `${name}: waiting for approval`, stepId);
   }
   return true;

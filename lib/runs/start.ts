@@ -1,11 +1,12 @@
 import type { Member } from "@/lib/auth/member";
 import { getAutomation } from "@/lib/automations/store";
+import { refusal } from "@/lib/budget/stop";
 import { connectionProblem } from "@/lib/connections/store";
 import { dbAs } from "@/lib/db/sql";
 import { orchestrator } from "@/lib/orchestrator/postgres";
 import type { RunMode } from "@/lib/orchestrator/types";
 import type { Graph } from "@/lib/workflow/graph";
-import { StepError, type Data } from "@/lib/workflow/node";
+import type { Data } from "@/lib/workflow/node";
 import { isTrigger } from "@/lib/workflow/registry";
 import { checkNode, validateGraph } from "@/lib/workflow/validate";
 import { audit } from "@/lib/team/audit";
@@ -46,7 +47,6 @@ export async function startTest(member: Member, { workflowId, mode, payload, nod
       return { runId };
     });
   } catch (error) {
-    if (error instanceof StepError) return { error: error.message };
-    throw error;
+    return refusal(member, error);
   }
 }

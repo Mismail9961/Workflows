@@ -1,4 +1,5 @@
 import type { Member } from "@/lib/auth/member";
+import { isBudgetPaused } from "@/lib/budget/budget";
 import { connectionProblem } from "@/lib/connections/store";
 import { dbAs } from "@/lib/db/sql";
 import type { Tx } from "@/lib/orchestrator/types";
@@ -7,7 +8,8 @@ import { graphSchema, type Graph } from "@/lib/workflow/graph";
 import { validateGraph } from "@/lib/workflow/validate";
 import { replaceWebhook, setTriggers, stopTriggers } from "./triggers";
 
-export type Published = { version: number } | { error: string };
+/** `stopped` when it is saved but a used-up budget keeps it from running. */
+export type Published = { version: number; stopped?: true } | { error: string };
 const GONE = { error: "This automation was deleted." };
 
 /** Locked, so two people publishing at once take turns. */
@@ -24,11 +26,12 @@ async function problemWith(member: Member, stored: unknown): Promise<string | nu
   return error ? `Fix this first: ${error.message}` : connectionProblem(member, graph.data);
 }
 
-/** A budget stop stays in place until someone resumes it. */
-async function goLive(tx: Tx, ws: string, workflowId: string, status: string, versionId: string, graph: Graph) {
-  const stopped = status === "budget_paused";
-  await tx`update workflows set active_version_id = ${versionId}, status = ${stopped ? status : "active"}, updated_at = now() where workspace_id = ${ws} and id = ${workflowId}`;
+/** A budget stop stays in place until someone resumes it. Returns whether there is one. */
+async function goLive(tx: Tx, ws: string, workflowId: string, versionId: string, graph: Graph): Promise<boolean> {
+  const stopped = await isBudgetPaused(tx, ws, workflowId);
+  await tx`update workflows set active_version_id = ${versionId}, status = ${stopped ? "budget_paused" : "active"}, updated_at = now() where workspace_id = ${ws} and id = ${workflowId}`;
   await setTriggers(tx, { ws, workflowId }, versionId, graph, !stopped);
+  return stopped;
 }
 
 /** Saves the draft as a new version that can never change, and makes it the live one. `revision` is the draft the person saw. */
@@ -49,9 +52,9 @@ export async function publish(member: Member, id: string, revision: number): Pro
     const [version] = await tx`insert into workflow_versions (workspace_id, workflow_id, version, schema_version, graph, published_by)
       select ${ws}, ${id}, coalesce(max(version), 0) + 1, ${draft.graph.schemaVersion}, ${tx.json(draft.graph)}, ${member.userId}
       from workflow_versions where workspace_id = ${ws} and workflow_id = ${id} returning id, version`;
-    await goLive(tx, ws, id, workflow.status, version!.id, draft.graph);
+    const stopped = await goLive(tx, ws, id, version!.id, draft.graph);
     await audit(tx, member, "workflow.published", "workflow", id, `Published ${workflow.name}, version ${version!.version}`);
-    return { version: version!.version as number };
+    return { version: version!.version as number, ...(stopped && { stopped }) };
   });
 }
 
@@ -66,9 +69,9 @@ export async function rollback(member: Member, id: string, versionId: string): P
     const workflow = await lock(tx, ws, id);
     if (!workflow) return GONE;
     if (workflow.active_version_id === versionId) return { error: "That version is already the current one." };
-    await goLive(tx, ws, id, workflow.status, versionId, target.graph);
+    const stopped = await goLive(tx, ws, id, versionId, target.graph);
     await audit(tx, member, "workflow.rolled_back", "workflow", id, `Went back to version ${target.version} of ${workflow.name}`);
-    return { version: target.version as number };
+    return { version: target.version as number, ...(stopped && { stopped }) };
   });
 }
 
@@ -82,7 +85,7 @@ export const pause = (member: Member, id: string): Promise<boolean> => dbAs(memb
   return true;
 });
 
-/** Times that passed while it was paused are not made up for. TODO(step 10): resuming after a budget stop. */
+/** For automations someone paused by hand. Times that passed meanwhile are not made up for. */
 export async function resume(member: Member, id: string): Promise<{ error: string } | null> {
   const ws = member.workspaceId;
   const [live] = await dbAs(member, (tx) => tx`select v.id, v.graph from workflows w
@@ -92,7 +95,8 @@ export async function resume(member: Member, id: string): Promise<{ error: strin
   return dbAs(member, async (tx) => {
     const workflow = await lock(tx, ws, id);
     if (!live || workflow?.status !== "paused" || workflow.active_version_id !== live.id) return { error: "This has already changed. Reload the page to see how it stands." };
-    await goLive(tx, ws, id, workflow.status, live.id, live.graph);
+    if (await isBudgetPaused(tx, ws, id)) return { error: "The budget is used up. Resume it on the Usage page first." };
+    await goLive(tx, ws, id, live.id, live.graph);
     await audit(tx, member, "workflow.resumed", "workflow", id, `Resumed ${workflow.name}`);
     return null;
   });

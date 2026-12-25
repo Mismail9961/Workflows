@@ -15,3 +15,6 @@ export function duration(ms: number): string {
   const minutes = Math.floor(ms / 60_000);
   return minutes < 60 ? `${minutes} min ${Math.floor((ms % 60_000) / 1000)} s` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
+
+/** From millionths of a dollar. Small amounts keep more digits, so they do not look free: "$0.004", "$12.50". */
+export const money = (micros: number): string => `$${(micros / 1_000_000).toFixed(micros > 0 && micros < 1_000_000 ? 3 : 2)}`;

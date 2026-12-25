@@ -1,4 +1,5 @@
 import { can, type Member } from "@/lib/auth/member";
+import { refusal } from "@/lib/budget/stop";
 import { connectionProblem } from "@/lib/connections/store";
 import { dbAs } from "@/lib/db/sql";
 import { orchestrator } from "@/lib/orchestrator/postgres";
@@ -6,7 +7,6 @@ import type { Started } from "@/lib/runs/start";
 import { audit } from "@/lib/team/audit";
 import { realActions, startKind, type StartKind } from "@/lib/workflow/effects";
 import type { Graph } from "@/lib/workflow/graph";
-import { StepError } from "@/lib/workflow/node";
 import { webhookUrl } from "./triggers";
 
 export type VersionRow = { id: string; version: number; by: string; at: Date; steps: number; current: boolean };
@@ -58,7 +58,6 @@ export async function runNow(member: Member, id: string): Promise<Started> {
       return { runId };
     });
   } catch (error) {
-    if (error instanceof StepError) return { error: error.message };
-    throw error;
+    return refusal(member, error);
   }
 }

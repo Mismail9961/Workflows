@@ -1,4 +1,5 @@
 import type postgres from "postgres";
+import { checkBudgets } from "@/lib/budget/budget";
 import { withContext } from "@/lib/db/client";
 import { endRun, log } from "@/lib/orchestrator/end-run";
 import { ACTIVE_STATUSES, type Tx } from "@/lib/orchestrator/types";
@@ -30,7 +31,21 @@ export async function advance(sql: postgres.Sql, job: Job, services: Services, s
     if (next === "again") continue;
     if (!next) return;
     const outcome = await execute(next, services, { workspaceId: job.workspaceId, runId: job.runId, connector: findNode(next.node.type, next.node.typeVersion)?.connector, db: inRun });
-    if (!(await inRun((tx) => saveResult(tx, job, next, outcome)))) return;
+    const goOn = await inRun((tx) => saveResult(tx, job, next, outcome));
+    if (next.mode === "live") await watchBudget(inRun, job);
+    if (!goOn) return;
+  }
+}
+
+/** On its own, so a problem here cannot undo the finished step. If it fails, the next run is still checked before it starts. */
+async function watchBudget(inRun: <T>(run: (tx: Tx) => Promise<T>) => Promise<T>, { workspaceId: ws, runId }: Job) {
+  try {
+    await inRun(async (tx) => {
+      const [run] = await tx`select workflow_id from execution_runs where workspace_id = ${ws} and id = ${runId}`;
+      if (run) await checkBudgets(tx, ws, run.workflow_id);
+    });
+  } catch (error) {
+    console.error("Could not check the budget:", error instanceof Error ? error.message : error);
   }
 }
 

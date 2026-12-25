@@ -5,6 +5,7 @@ import { withPermission } from "@/lib/auth/action";
 import { PermissionError } from "@/lib/auth/member";
 import { idSchema, type FormResult } from "@/lib/auth/schemas";
 import { requirePermission } from "@/lib/auth/session";
+import { refusal } from "@/lib/budget/stop";
 import { decide } from "@/lib/runs/approvals";
 import { startTest, type Started, type TestRequest } from "@/lib/runs/start";
 import { cancelRun, retryRun } from "@/lib/runs/store";
@@ -32,8 +33,13 @@ export async function cancelRunAction(id: string): Promise<FormResult> {
 }
 
 export async function retryRunAction(id: string): Promise<FormResult> {
-  return withPermission("run.execute", async (member) =>
-    idSchema.safeParse(id).success && (await retryRun(member, id)) ? { notice: "Retry started" } : { error: MOVED_ON });
+  return withPermission("run.execute", async (member) => {
+    try {
+      return idSchema.safeParse(id).success && (await retryRun(member, id)) ? { notice: "Retry started" } : { error: MOVED_ON };
+    } catch (error) {
+      return refusal(member, error);
+    }
+  });
 }
 
 export async function answerApproval(id: string, approved: boolean, comment: string): Promise<FormResult> {

@@ -13,7 +13,7 @@ export async function publishAutomation(id: string, revision: number): Promise<F
   return withPermission("workflow.publish", async (member) => {
     if (!isId(id) || !Number.isInteger(revision)) return GONE;
     const result = await publish(member, id, revision);
-    return "error" in result ? result : { notice: `Version ${result.version} is live` };
+    return "error" in result ? result : { notice: result.stopped ? `Version ${result.version} is saved, but the budget is used up` : `Version ${result.version} is live` };
   });
 }
 
@@ -21,7 +21,7 @@ export async function goBackToVersion(id: string, versionId: string): Promise<Fo
   return withPermission("workflow.rollback", async (member) => {
     if (!isId(id) || !isId(versionId)) return GONE;
     const result = await rollback(member, id, versionId);
-    return "error" in result ? result : { notice: `Version ${result.version} is live again` };
+    return "error" in result ? result : { notice: result.stopped ? `Version ${result.version} is chosen, but the budget is used up` : `Version ${result.version} is live again` };
   });
 }
 

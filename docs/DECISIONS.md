@@ -126,3 +126,18 @@
 - **Repeated events are recognised by an id header** (`Idempotency-Key` and those of GitHub, Shopify and Standard Webhooks) for 3 days.
 - **Schedule times missed while no worker ran, or while paused, are not made up for** beyond one run.
 - **Operators may pause and resume,** so they can stop an automation that misbehaves. Publishing and going back need Builder.
+- **Prices are placeholders** (`lib/budget/prices.ts`): $0.001 a live step plus $0.0001 a second, plus paid AI. Sample-data runs are free.
+  Every charge keeps the price version.
+- **Without a limit nothing is stopped.** Months, and the days in the chart, are in UTC.
+- **A run first sets aside its usual cost.** If that no longer fits, the budget pauses, even slightly below the limit. If only
+  runs in progress are in the way, the new run is refused without pausing. Paid AI models are not in the estimate.
+- **Runs in progress finish after a budget stop,** so a budget can be passed by a little.
+- **Only an owner or admin resumes after a budget stop.** Automations someone paused by hand stay paused.
+- **Preview credit raises this month's limit only.** No payment is taken.
+- **Alerts go to people whose role can act on them;** each person chooses in-app and email. Failed tests send none, and an
+  automation that keeps failing is mentioned once an hour.
+- **Alert emails are sent by the worker,** three tries. A crash at the wrong moment can send one twice, never lose it.
+- **The AI is asked for a fix only when someone presses the button,** to save the free answers. It gets the error, the redacted
+  settings, and only the names and kinds of the data, never the values.
+- **A fix can change the settings of the failed step only,** never the account. It goes into the draft after approval, and is
+  refused when the step was changed after the run.

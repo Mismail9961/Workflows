@@ -1,7 +1,7 @@
 import type { Status } from "@/components/ui/badge";
 import type { Member } from "@/lib/auth/member";
 import { dbAs } from "@/lib/db/sql";
-import { duration, timeAgo } from "@/lib/format";
+import { duration, money, timeAgo } from "@/lib/format";
 import { orchestrator } from "@/lib/orchestrator/postgres";
 import type { RunMode } from "@/lib/orchestrator/types";
 import { preview } from "@/lib/security/redact";
@@ -77,7 +77,7 @@ export async function getRun(member: Member, id: string): Promise<RunView | null
     const failed = graph.nodes.find((n) => n.id === run.error?.nodeId);
     return {
       ...toRow(run), workflowId: run.workflow_id, error: run.error?.message, startedBy: run.started_by,
-      cost: `$${(Number(run.cost_micros) / 1_000_000).toFixed(3)}`, active: isActive(run.status), retryable: canRetry(run.status),
+      cost: money(Number(run.cost_micros)), active: isActive(run.status), retryable: canRetry(run.status),
       steps: showSteps(graph, steps as unknown as StoredStep[], run.payload), approvalId: approval?.id, delayed: !!late,
       logs: logs.map((l) => `${(l.created_at as Date).toISOString().slice(11, 23)}  ${(l.level as string).padEnd(5)}  ${l.message}`),
       retryEffect: (run.mode === "live" && failed && findNode(failed.type, failed.typeVersion)?.sideEffect(failed.config)) || undefined,

@@ -1,3 +1,5 @@
+import { reserve } from "@/lib/budget/budget";
+import { estimateRun } from "@/lib/budget/prices";
 import { storable } from "@/lib/security/redact";
 import { StepError } from "@/lib/workflow/node";
 import { endRun, log } from "./end-run";
@@ -16,6 +18,13 @@ const isActive = (status: string | undefined) => (ACTIVE_STATUSES as readonly st
 const wake = (tx: Tx, ws: string, runId: string) =>
   tx`update jobs set status = 'queued', run_at = now() where workspace_id = ${ws} and run_id = ${runId} and status <> 'running'`;
 
+/** Test runs with sample data cost nothing. */
+async function reserveFor(tx: Tx, ws: string, runId: string) {
+  const [run] = await tx`select r.workflow_id, coalesce(r.draft_graph, v.graph) as graph from execution_runs r
+    left join workflow_versions v on v.workspace_id = r.workspace_id and v.id = r.version_id where r.workspace_id = ${ws} and r.id = ${runId} and r.mode = 'live'`;
+  if (run) await reserve(tx, ws, run.workflow_id, runId, estimateRun(run.graph));
+}
+
 export const orchestrator: WorkflowOrchestrator = {
   async start(tx, { workspaceId: ws, workflowId, createdBy, mode, payload, source, eventId, target }) {
     const [queue] = await tx`select count(*)::int as n from jobs where workspace_id = ${ws} and status in ('queued', 'running') and run_at <= now()`;
@@ -26,6 +35,7 @@ export const orchestrator: WorkflowOrchestrator = {
     const graph = "graph" in target ? tx.json(target.graph as never) : null;
     const [run] = await tx`insert into execution_runs (workspace_id, workflow_id, version_id, draft_graph, event_id, mode, trigger_source, created_by)
       values (${ws}, ${workflowId}, ${versionId}, ${graph}, ${event!.id}, ${mode}, ${source}, ${createdBy}) returning id`;
+    await reserveFor(tx, ws, run!.id);
     await tx`insert into jobs (workspace_id, run_id) values (${ws}, ${run!.id})`;
     return run!.id;
   },
@@ -39,6 +49,7 @@ export const orchestrator: WorkflowOrchestrator = {
   async retry(tx, ws, runId) {
     const status = await lockRun(tx, ws, runId);
     if (status !== "failed" && status !== "timed_out") return false;
+    await reserveFor(tx, ws, runId);
     await tx`update execution_runs set status = 'queued', error = null, finished_at = null, active_ms = 0 where workspace_id = ${ws} and id = ${runId}`;
     await log(tx, ws, runId, "info", "Retry started. Finished steps are not repeated");
     await wake(tx, ws, runId);

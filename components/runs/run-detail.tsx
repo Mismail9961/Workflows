@@ -7,13 +7,14 @@ import { ModeLabel } from "@/components/platform/mode-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { FixView } from "@/lib/fixes/store";
 import { DELAYED } from "@/lib/runs/status";
 import type { RunView, StepView } from "@/lib/runs/store";
+import { AiFixCard } from "./ai-fix-card";
 import { AutoRefresh } from "./auto-refresh";
 import { ConfirmButton } from "./confirm-button";
 
-// TODO(step 10): show <AiFixCard> for failed runs.
-export function RunDetail({ run, canCancel, canRetry }: { run: RunView; canCancel: boolean; canRetry: boolean }) {
+export function RunDetail({ run, fix, canCancel, canRetry }: { run: RunView; fix: FixView | null; canCancel: boolean; canRetry: boolean }) {
   const failed = run.steps.find((s) => s.status === "failed");
   return (
     <div className="space-y-6">
@@ -43,6 +44,7 @@ export function RunDetail({ run, canCancel, canRetry }: { run: RunView; canCance
           <div>{failed && <p className="font-medium">{failed.name}</p>}<p>{run.error}</p></div>
         </div>
       )}
+      {fix && <AiFixCard runId={run.id} fix={fix} />}
       <Tabs defaultValue="timeline" className="space-y-4">
         <TabsList><TabsTrigger value="timeline">Timeline</TabsTrigger><TabsTrigger value="logs">Logs</TabsTrigger></TabsList>
         <TabsContent value="timeline"><ol className="divide-y rounded-lg border">{run.steps.map((s) => <li key={s.nodeId}><StepRow step={s} /></li>)}</ol></TabsContent>
