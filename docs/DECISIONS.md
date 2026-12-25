@@ -115,3 +115,14 @@
   workspaces that use the same account have to reconnect. The page says so.
 - **The "AI provider key" connection was dropped.** AI uses one key for the whole app until a workspace can choose its provider.
 - **Problems while signing in travel in a 15-second cookie,** not in the address, so nobody can make links that show their own text.
+- **Publishing checks the draft the person saw.** If someone else changed it in between, nothing is published.
+- **Going back makes an old version live again** without changing the draft or adding a version. It is checked again first,
+  because its accounts may be gone.
+- **A webhook's secret address is its only proof,** since most senders cannot sign requests. It stays the same across versions,
+  is stored encrypted plus as a hash, and can be replaced. Checking signatures of particular services is not in the MVP.
+- **Webhooks are only stored when they arrive;** the worker starts the run about a second later. A workspace may have 100 waiting.
+  `receive_webhook()` is the only thing the sender's request can do in the database.
+- **`/api/hooks` is the one API route without `requirePermission()`,** because the sender has no account.
+- **Repeated events are recognised by an id header** (`Idempotency-Key` and those of GitHub, Shopify and Standard Webhooks) for 3 days.
+- **Schedule times missed while no worker ran, or while paused, are not made up for** beyond one run.
+- **Operators may pause and resume,** so they can stop an automation that misbehaves. Publishing and going back need Builder.

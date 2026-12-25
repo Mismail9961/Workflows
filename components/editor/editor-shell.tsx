@@ -15,6 +15,7 @@ import { CheckModal } from "./check-modal";
 import { NODE_ICONS } from "./node-icons";
 import type { ConnectionOption } from "./node-form";
 import { PanelHost } from "./panel-host";
+import { PublishModal } from "./publish-modal";
 import { RunBar } from "./run-bar";
 import { RunModal } from "./run-modal";
 import { StepPanel } from "./step-panel";
@@ -36,10 +37,11 @@ function Editor({ id, draft, connections }: EditorProps) {
   const { graph, change } = editor;
   const flow = useReactFlow();
   const [picked, setPicked] = useState<Selection>(NONE);
-  const [panel, setPanel] = useState<"settings" | "library" | "check" | "test" | null>(null);
+  const [panel, setPanel] = useState<"settings" | "library" | "check" | "publish" | "test" | null>(null);
   const [tests, setTests] = useState<Record<string, { config: Data; ok: boolean }>>({});
   const test = useTestRun(id, graph, editor.settle);
   const issues = useMemo(() => validateGraph(graph), [graph]);
+  const blocked = issues.filter((i) => i.level === "error").length;
   // A test result only counts for the settings it was run with.
   const states = useMemo(() => {
     const tested = graph.nodes.filter((n) => tests[n.id]?.config === n.config);
@@ -81,9 +83,9 @@ function Editor({ id, draft, connections }: EditorProps) {
     <div className="flex h-dvh flex-col">
       <Toolbar
         id={id} name={graph.name} status={editor.status} canUndo={editor.canUndo} canRedo={editor.canRedo}
-        hasSelection={selection.nodes.length + selection.edges.length > 0} problems={issues.filter((i) => i.level === "error").length}
+        hasSelection={selection.nodes.length + selection.edges.length > 0} problems={blocked}
         onRename={(name) => change((g) => ({ ...g, name }))} onSave={editor.save} onUndo={editor.undo} onRedo={editor.redo}
-        onAdd={library} onDuplicate={copy} onDelete={remove} onTidy={() => { change(tidy); showAll(); }} onCheck={() => setPanel("check")} onTest={() => setPanel("test")}
+        onAdd={library} onDuplicate={copy} onDelete={remove} onTidy={() => { change(tidy); showAll(); }} onCheck={() => setPanel(blocked ? "check" : "publish")} onTest={() => setPanel("test")}
       />
       <RunBar test={test} />
       {editor.status === "conflict" && (
@@ -105,6 +107,7 @@ function Editor({ id, draft, connections }: EditorProps) {
         <div className="space-y-4 overflow-y-auto p-4 pt-12"><NodeDrawerList options={STEP_OPTIONS} onPick={add} /></div>
       </PanelHost>
       <RunModal graph={graph} test={test} open={panel === "test"} onOpenChange={close} />
+      <PublishModal id={id} graph={graph} issues={issues} open={panel === "publish"} onOpenChange={close} settle={editor.settle} savedRevision={editor.savedRevision} />
       <CheckModal open={panel === "check"} issues={issues} onOpenChange={close} onShow={open} nameOf={(n) => { const found = graph.nodes.find((g) => g.id === n); return found ? nameOf(found) : "Step"; }} />
     </div>
   );

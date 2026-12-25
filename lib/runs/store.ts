@@ -60,7 +60,7 @@ export async function countRuns(member: Member): Promise<RunCounts> {
 export async function getRun(member: Member, id: string): Promise<RunView | null> {
   return dbAs(member, async (tx) => {
     const ws = member.workspaceId;
-    const [run] = await tx`select ${COLUMNS(tx)}, r.error, r.cost_micros, coalesce(u.name, 'Former member') as started_by, coalesce(e.payload, '{}') as payload,
+    const [run] = await tx`select ${COLUMNS(tx)}, r.error, r.cost_micros, case r.trigger_source when 'webhook' then 'a webhook' when 'schedule' then 'its schedule' else coalesce(u.name, 'a former member') end as started_by, coalesce(e.payload, '{}') as payload,
         coalesce(r.draft_graph, v.graph) as graph
       from execution_runs r join workflows w on w.workspace_id = r.workspace_id and w.id = r.workflow_id
       left join workflow_versions v on v.workspace_id = r.workspace_id and v.id = r.version_id

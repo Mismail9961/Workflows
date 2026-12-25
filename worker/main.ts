@@ -4,6 +4,7 @@ import { loadEnv } from "@/lib/db/env";
 import { requireEnv } from "@/lib/env";
 import { claim, work } from "./queue";
 import { liveServices } from "./services";
+import { startDue } from "./triggers";
 
 // The shared worker: a separate process that carries out runs from every workspace. Start more for more capacity.
 loadEnv();
@@ -15,6 +16,13 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => { 
 const problem = (error: unknown) => console.error("Worker problem:", error instanceof Error ? error.message : error);
 
 console.log(`Worker started, up to ${MAX_RUNS} runs at once.`);
+async function watchTriggers() {
+  while (!stopping) {
+    await startDue(sql).catch(problem);
+    await sleep(1000);
+  }
+}
+const triggers = watchTriggers();
 while (!stopping) {
   try {
     const job = active.size < MAX_RUNS ? await claim(sql) : null;
@@ -29,6 +37,6 @@ while (!stopping) {
     await sleep(5000); // the database may be restarting
   }
 }
-await Promise.all(active); // finish the current steps; other workers take over the rest
+await Promise.all([triggers, ...active]); // finish the current steps; other workers take over the rest
 await sql.end();
 console.log("Worker stopped.");

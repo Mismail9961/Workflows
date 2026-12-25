@@ -7,14 +7,13 @@ import type { Issue } from "@/lib/workflow/validate";
 
 type CheckModalProps = { open: boolean; issues: Issue[]; onOpenChange: (open: boolean) => void; onShow: (nodeId: string) => void; nameOf: (nodeId: string) => string };
 
-/** What is left to do before publishing. TODO(step 9): the publish button itself. */
+/** What is left to do before publishing. */
 export function CheckModal({ open, issues, onOpenChange, onShow, nameOf }: CheckModalProps) {
-  const ready = !issues.some((i) => i.level === "error");
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent
-        title={ready ? "Ready to publish" : "Before you can publish"}
-        description={ready ? "Every step is set up. Publishing itself is not available yet; your draft is saved." : "Fix these first. Your draft is saved."}
+        title="Before you can publish"
+        description="Fix these first. Your draft is saved."
         footer={<ModalClose asChild><Button variant="outline">Keep editing</Button></ModalClose>}
       >
         {issues.length === 0 && <p className="flex items-center gap-2 text-sm"><CircleCheckBig className="size-4 text-success" aria-hidden />No problems found.</p>}

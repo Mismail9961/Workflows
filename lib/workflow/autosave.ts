@@ -37,6 +37,9 @@ export class Autosaver<T> {
     return this.latest === this.saved;
   }
 
+  /** The version of the draft that is saved now. */
+  get savedRevision() { return this.revision; }
+
   private schedule(delay: number) {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.run(), delay);

@@ -17,10 +17,10 @@ const wake = (tx: Tx, ws: string, runId: string) =>
   tx`update jobs set status = 'queued', run_at = now() where workspace_id = ${ws} and run_id = ${runId} and status <> 'running'`;
 
 export const orchestrator: WorkflowOrchestrator = {
-  async start(tx, { workspaceId: ws, workflowId, createdBy, mode, payload, source, target }) {
+  async start(tx, { workspaceId: ws, workflowId, createdBy, mode, payload, source, eventId, target }) {
     const [queue] = await tx`select count(*)::int as n from jobs where workspace_id = ${ws} and status in ('queued', 'running') and run_at <= now()`;
     if (queue!.n >= MAX_QUEUED) throw new StepError("Too many runs are waiting to start. Try again in a few minutes.");
-    const [event] = await tx`insert into incoming_events (workspace_id, workflow_id, source, payload)
+    const [event] = eventId ? [{ id: eventId }] : await tx`insert into incoming_events (workspace_id, workflow_id, source, payload)
       values (${ws}, ${workflowId}, ${source === "test" ? "manual" : source}, ${tx.json(storable(payload) as never)}) returning id`;
     const versionId = "versionId" in target ? target.versionId : null;
     const graph = "graph" in target ? tx.json(target.graph as never) : null;

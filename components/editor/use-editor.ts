@@ -34,6 +34,7 @@ export function useEditor(id: string, initial: { graph: Graph; revision: number 
     graph, status, change,
     save: () => void saver.flush(),
     settle: () => saver.settle(),
+    savedRevision: () => saver.savedRevision,
     undo: () => dispatch({ type: "undo" }), redo: () => dispatch({ type: "redo" }),
     canUndo: history.past.length > 0, canRedo: history.future.length > 0,
   };

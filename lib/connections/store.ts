@@ -31,10 +31,10 @@ export async function getConnection(member: Member, id: string): Promise<Connect
       where workspace_id = ${member.workspaceId} and id = ${id} and status <> 'revoked'`;
     if (!r) return null;
     const uses = tx.json({ nodes: [{ config: { connectionId: id } }] });
-    // TODO(step 9): also look at published versions.
     const usedBy = await tx`select w.id, w.name from workflows w
       join workflow_drafts d on d.workspace_id = w.workspace_id and d.workflow_id = w.id
-      where w.workspace_id = ${member.workspaceId} and w.status <> 'archived' and d.graph @> ${uses} order by w.name`;
+      left join workflow_versions v on v.workspace_id = w.workspace_id and v.id = w.active_version_id
+      where w.workspace_id = ${member.workspaceId} and w.status <> 'archived' and (d.graph @> ${uses} or v.graph @> ${uses}) order by w.name`;
     return { ...toConnection(r as unknown as Row), settings: r.settings, usedBy: usedBy.map((u) => ({ id: u.id, name: u.name })) };
   });
 }

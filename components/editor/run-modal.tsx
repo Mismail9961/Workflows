@@ -8,9 +8,8 @@ import { Modal, ModalClose, ModalContent } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
 import type { RunMode } from "@/lib/orchestrator/types";
 import type { Graph } from "@/lib/workflow/graph";
-import { findNode } from "@/lib/workflow/registry";
+import { realActions } from "@/lib/workflow/effects";
 import { startData } from "@/lib/workflow/sample";
-import { nameOf, neighbours, reach } from "@/lib/workflow/validate";
 import { parseSample } from "./sample-json";
 import type { TestRun } from "./use-test-run";
 
@@ -24,11 +23,7 @@ export function RunModal({ graph, test, open, onOpenChange }: { graph: Graph; te
   const [edited, setEdited] = useState<string>();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const included = reach(graph.trigger.nodeId, neighbours(graph, "source"));
-  const effects = graph.nodes.filter((n) => included.has(n.id)).flatMap((n) => {
-    const effect = findNode(n.type, n.typeVersion)?.sideEffect(n.config);
-    return effect ? [{ id: n.id, text: `${nameOf(n)}: ${effect}` }] : [];
-  });
+  const effects = realActions(graph);
 
   async function run() {
     const sample = parseSample(edited ?? example);

@@ -9,6 +9,8 @@ export const ACTIVE_STATUSES = ["queued", "validating", "running", "waiting", "a
 export type NewRun = {
   workspaceId: string; workflowId: string; createdBy: string | null; mode: RunMode; payload: Data;
   source: "webhook" | "schedule" | "manual" | "test";
+  /** When the event was stored before. */
+  eventId?: string;
   /** A published version, or for tests a copy of the draft as it is now. */
   target: { versionId: string } | { graph: Graph };
 };

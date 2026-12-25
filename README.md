@@ -38,5 +38,10 @@ While the Google app is in "Testing", Google ends access after 7 days, so you ha
    Set `APP_URL` to that address and use `<APP_URL>/api/connections/slack/callback`. Update the Google redirect address to match.
 3. Put the client id and secret in `.env` as `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET`, then restart `pnpm dev`.
 
-Status: step 8 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history, approvals, the
-AI builder and connections are real. Publishing, templates and usage still show sample data.
+## Webhooks
+
+A published automation that starts with a webhook has its own secret address, shown on its page. Other apps send JSON there with POST.
+An `Idempotency-Key` header stops the same event from running twice. On your own computer the address only works from that computer.
+
+Status: step 9 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history, approvals, the
+AI builder, connections and publishing are real. Templates and usage still show sample data.

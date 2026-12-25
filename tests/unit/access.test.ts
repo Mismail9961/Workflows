@@ -18,10 +18,10 @@ describe("access checks", () => {
   it.each(files("app/api", "route.ts"))("%s checks the role", (file) => {
     const handlers = readFileSync(file, "utf8").split(/^export async function /m).slice(1);
     expect(handlers.length).toBeGreaterThan(0);
-    for (const handler of handlers) expect(handler).toMatch(/await requirePermission\("/);
+    for (const handler of handlers) expect(handler).toMatch(file.includes("/hooks/") ? /await acceptWebhook\(/ : /await requirePermission\("/); // webhooks have a secret address instead of a role
   });
 
-  it.each(["app/actions/team.ts", "app/actions/settings.ts", "app/actions/automations.ts", "app/actions/runs.ts", "app/actions/builder.ts", "app/actions/connections.ts"])("every action in %s checks access", (file) => {
+  it.each(["app/actions/team.ts", "app/actions/settings.ts", "app/actions/automations.ts", "app/actions/runs.ts", "app/actions/builder.ts", "app/actions/connections.ts", "app/actions/publishing.ts"])("every action in %s checks access", (file) => {
     const actions = readFileSync(file, "utf8").split(/^export async function /m).slice(1);
     expect(actions.length).toBeGreaterThan(0);
     for (const action of actions) expect(action).toMatch(/(withPermission|await requirePermission)\("|await requireUser\(/);
