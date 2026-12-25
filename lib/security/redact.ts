@@ -22,6 +22,14 @@ export function redact(value: unknown): unknown {
     [key, SECRET_NAME.test(key) && v !== null && v !== "" && typeof v !== "object" ? HIDDEN : redact(v)]));
 }
 
+/** Removes one known secret from data, wherever it appears. */
+export function hideValue(value: unknown, secret: string): unknown {
+  if (typeof value === "string") return value.replaceAll(secret, HIDDEN);
+  if (Array.isArray(value)) return value.map((v) => hideValue(v, secret));
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k.replaceAll(secret, HIDDEN), hideValue(v, secret)]));
+}
+
 const PREVIEW = 4000;
 
 /** Redacted and shortened, for showing on a page. */

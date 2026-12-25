@@ -6,6 +6,7 @@ import { loadDraft } from "@/app/actions/automations";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Graph } from "@/lib/workflow/graph";
+import type { ConnectionOption } from "./node-form";
 
 const Loading = () => (
   <div role="status" aria-label="Loading editor" className="flex h-dvh flex-col">
@@ -18,7 +19,7 @@ const EditorShell = dynamic(() => import("./editor-shell"), { ssr: false, loadin
 
 /** Fetches the draft itself, because the browser's Back button can bring back an old copy of the page. */
 export function EditorLoader({ id }: { id: string }) {
-  const [draft, setDraft] = useState<{ graph: Graph; revision: number } | "error">();
+  const [draft, setDraft] = useState<{ graph: Graph; revision: number; connections: ConnectionOption[] } | "error">();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
@@ -27,5 +28,5 @@ export function EditorLoader({ id }: { id: string }) {
   }, [id, attempt]);
   if (!draft) return <Loading />;
   if (draft === "error") return <div className="p-6"><ErrorState onRetry={() => { setDraft(undefined); setAttempt(attempt + 1); }} /></div>;
-  return <EditorShell id={id} draft={draft} />;
+  return <EditorShell id={id} draft={draft} connections={draft.connections} />;
 }

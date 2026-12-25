@@ -92,7 +92,7 @@
 - **Step results are stored as they are, because later steps need them,** and hidden (`lib/security/redact.ts`) whenever
   they are shown. Logs and errors are redacted before they are saved.
 - **Next.js no longer prints action arguments** in development, because they can hold passwords and keys.
-- **Live tests run a copy of the saved draft.** App steps cannot run live until step 8.
+- **Live tests run a copy of the saved draft.**
 - **Gemini is the only working AI provider,** because its free plan costs nothing. Anthropic and OpenAI are stubs behind
   the same interface (`lib/ai`). `AI_PROVIDER` picks one for the whole app; a choice per workspace comes later.
 - **Each AI request may try three Gemini models.** The newest free ones are often overloaded or hang, so steadier ones go first.
@@ -104,3 +104,14 @@
 - **A conversation is private to the person who started it.** The finished automation belongs to the workspace.
 - **A new message discards the plan,** so an outdated plan can never be built.
 - **The webhook start has an optional example,** used only for tests. The builder fills it with made-up data.
+- **One Google connection covers Gmail and Sheets.** Signing in asks for sending email and editing sheets, never for reading email.
+- **Each secret is sealed to its workspace, connection and kind,** so a value copied to another row cannot be opened. The key is `SECRETS_KEY`.
+- **A login is only ever sent to its own service.** Google and Slack hosts are fixed; an API key works with the one https site
+  it was saved with. This also covers redirects, and a step cannot use an account of a different app.
+- **An API key is tested before it is saved.** Only a refusal or no answer counts as failed, since many services have no test page.
+- **Renewing a login locks its row,** because Slack's refresh tokens work once and several runs may need it together.
+- **Reconnecting must use the same account,** so automations never start sending from someone else's address unnoticed.
+- **Removing deletes our copy first, then ends access at the service.** Google and Slack end it for this whole app, so other
+  workspaces that use the same account have to reconnect. The page says so.
+- **The "AI provider key" connection was dropped.** AI uses one key for the whole app until a workspace can choose its provider.
+- **Problems while signing in travel in a 15-second cookie,** not in the address, so nobody can make links that show their own text.

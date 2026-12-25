@@ -21,7 +21,7 @@ describe("access checks", () => {
     for (const handler of handlers) expect(handler).toMatch(/await requirePermission\("/);
   });
 
-  it.each(["app/actions/team.ts", "app/actions/settings.ts", "app/actions/automations.ts", "app/actions/runs.ts", "app/actions/builder.ts"])("every action in %s checks access", (file) => {
+  it.each(["app/actions/team.ts", "app/actions/settings.ts", "app/actions/automations.ts", "app/actions/runs.ts", "app/actions/builder.ts", "app/actions/connections.ts"])("every action in %s checks access", (file) => {
     const actions = readFileSync(file, "utf8").split(/^export async function /m).slice(1);
     expect(actions.length).toBeGreaterThan(0);
     for (const action of actions) expect(action).toMatch(/(withPermission|await requirePermission)\("|await requireUser\(/);

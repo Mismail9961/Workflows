@@ -9,18 +9,18 @@ import { changeNode } from "@/lib/workflow/edit";
 import type { Graph, GraphNode } from "@/lib/workflow/graph";
 import { findNode, isTrigger } from "@/lib/workflow/registry";
 import type { Issue } from "@/lib/workflow/validate";
-import { NodeForm } from "./node-form";
+import { NodeForm, type ConnectionOption } from "./node-form";
 import { StepLinks } from "./step-links";
 import { StepTest } from "./step-test";
 import type { TestRun } from "./use-test-run";
 
 type StepPanelProps = {
-  graph: Graph; node: GraphNode; issues: Issue[]; onChange: (edit: (graph: Graph) => Graph, merge?: string) => void;
+  graph: Graph; node: GraphNode; issues: Issue[]; connections: ConnectionOption[]; onChange: (edit: (graph: Graph) => Graph, merge?: string) => void;
   test: TestRun; onTested: (ok: boolean) => void; onDuplicate: () => void; onDelete: () => void;
 };
 
 /** Settings and test for one step. */
-export function StepPanel({ graph, node, issues, onChange, test, onTested, onDuplicate, onDelete }: StepPanelProps) {
+export function StepPanel({ graph, node, issues, connections, onChange, test, onTested, onDuplicate, onDelete }: StepPanelProps) {
   const definition = findNode(node.type, node.typeVersion);
   const mine = issues.filter((i) => i.nodeId === node.id && i.level === "error");
   const title = node.label || definition?.name || "Unknown step";
@@ -32,8 +32,7 @@ export function StepPanel({ graph, node, issues, onChange, test, onTested, onDup
           <TabsList className="px-2"><TabsTrigger value="settings">Settings</TabsTrigger><TabsTrigger value="test">Test</TabsTrigger></TabsList>
           <TabsContent value="settings" className="space-y-4 overflow-y-auto p-4">
             <FormField label="Name"><Input value={node.label ?? ""} placeholder={definition.name} maxLength={80} onChange={(e) => onChange((g) => changeNode(g, node.id, { label: e.target.value }), `label:${node.id}`)} /></FormField>
-            {/* TODO(step 8): pass the workspace's real connections. */}
-            <NodeForm definition={definition} config={node.config} issues={mine} connections={[]} onChange={(config, key) => onChange((g) => changeNode(g, node.id, { config }), `${node.id}:${key}`)} />
+            <NodeForm definition={definition} config={node.config} issues={mine} connections={connections} onChange={(config, key) => onChange((g) => changeNode(g, node.id, { config }), `${node.id}:${key}`)} />
             <p role="status" className="text-xs text-muted-foreground">{mine.length ? `${mine.length} ${mine.length === 1 ? "thing" : "things"} still to fill in or fix.` : "This step is set up."}</p>
             <StepLinks graph={graph} node={node} onChange={onChange} />
           </TabsContent>

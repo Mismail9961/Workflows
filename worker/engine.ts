@@ -4,6 +4,7 @@ import { endRun, log } from "@/lib/orchestrator/end-run";
 import { ACTIVE_STATUSES, type Tx } from "@/lib/orchestrator/types";
 import { graphSchema, type Graph, type GraphNode } from "@/lib/workflow/graph";
 import type { Data } from "@/lib/workflow/node";
+import { findNode } from "@/lib/workflow/registry";
 import { planNext } from "@/lib/workflow/plan";
 import { buildData } from "@/lib/workflow/template";
 import { nameOf, neighbours, reach } from "@/lib/workflow/validate";
@@ -28,7 +29,7 @@ export async function advance(sql: postgres.Sql, job: Job, services: Services, s
     const next = await inRun((tx) => prepare(tx, job));
     if (next === "again") continue;
     if (!next) return;
-    const outcome = await execute(next, services, { workspaceId: job.workspaceId, runId: job.runId, db: inRun });
+    const outcome = await execute(next, services, { workspaceId: job.workspaceId, runId: job.runId, connector: findNode(next.node.type, next.node.typeVersion)?.connector, db: inRun });
     if (!(await inRun((tx) => saveResult(tx, job, next, outcome)))) return;
   }
 }

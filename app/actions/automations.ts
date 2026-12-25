@@ -6,6 +6,8 @@ import { PermissionError } from "@/lib/auth/member";
 import { idSchema, type FormResult } from "@/lib/auth/schemas";
 import { requirePermission } from "@/lib/auth/session";
 import { archiveAutomation, createAutomation, getAutomation, saveDraft, type Draft } from "@/lib/automations/store";
+import { listConnections } from "@/lib/connections/store";
+import type { Connection } from "@/lib/connections/types";
 import type { SaveResult } from "@/lib/workflow/autosave";
 import { graphSchema } from "@/lib/workflow/graph";
 
@@ -21,9 +23,11 @@ export async function newAutomation(): Promise<FormResult> {
   redirect(`/editor/${id}`);
 }
 
-export async function loadDraft(id: string): Promise<Draft | null> {
+export async function loadDraft(id: string): Promise<(Draft & { connections: Connection[] }) | null> {
   const member = await requirePermission("workflow.edit");
-  return idSchema.safeParse(id).success ? ((await getAutomation(member, id))?.draft ?? null) : null;
+  if (!idSchema.safeParse(id).success) return null;
+  const [found, connections] = await Promise.all([getAutomation(member, id), listConnections(member)]);
+  return found && { ...found.draft, connections };
 }
 
 /** Called by autosave, so it does not refresh the page the way other actions do. */

@@ -18,7 +18,7 @@ on conflict (node_type, version) do update
 insert into connector_catalog (key, name, auth_type, scopes) values
   ('google', 'Google (Gmail and Sheets)', 'oauth', array[
     'https://www.googleapis.com/auth/gmail.send', 'https://www.googleapis.com/auth/spreadsheets']),
-  ('slack', 'Slack', 'oauth', array['chat:write']),
+  ('slack', 'Slack', 'oauth', array['chat:write', 'chat:write.public']),
   ('http', 'Web service with an API key', 'api_key', '{}')
 on conflict (key) do update
   set name = excluded.name, auth_type = excluded.auth_type, scopes = excluded.scopes;

@@ -11,7 +11,7 @@ type ConnectionCardProps = {
 };
 
 const badge = {
-  connected: { status: "success", text: "Connected", action: "Test" },
+  connected: { status: "success", text: "Connected", action: "Manage" },
   "needs-reconnect": { status: "danger", text: "Needs reconnecting", action: "Reconnect" },
   "not-connected": { status: "neutral", text: "Not connected", action: "Connect" },
 } as const;
@@ -27,7 +27,7 @@ export function ConnectionCard({ icon: Icon, name, account, status, href, onActi
       </div>
       <Badge status={b.status}>{b.text}</Badge>
       {href ? (
-        <Button asChild variant="outline" size="sm"><Link href={href}>{b.action}</Link></Button>
+        <Button asChild variant="outline" size="sm"><Link href={href} aria-label={`${b.action} ${name}${account ? `, ${account}` : ""}`}>{b.action}</Link></Button>
       ) : (
         <Button variant="outline" size="sm" onClick={onAction} loading={busy}>{b.action}</Button>
       )}

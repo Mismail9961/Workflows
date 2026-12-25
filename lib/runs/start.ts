@@ -1,5 +1,6 @@
 import type { Member } from "@/lib/auth/member";
 import { getAutomation } from "@/lib/automations/store";
+import { connectionProblem } from "@/lib/connections/store";
 import { dbAs } from "@/lib/db/sql";
 import { orchestrator } from "@/lib/orchestrator/postgres";
 import type { RunMode } from "@/lib/orchestrator/types";
@@ -34,6 +35,8 @@ export async function startTest(member: Member, { workflowId, mode, payload, nod
   const issues = (nodeId ? graph.nodes.flatMap(checkNode) : validateGraph(graph))
     .filter((i) => i.level === "error" && !(mode === "mock" && i.field === "connectionId")); // mock runs need no account
   if (issues.length) return { error: `Fix this first: ${issues[0]!.message}` };
+  const problem = mode === "live" ? await connectionProblem(member, graph) : null;
+  if (problem) return { error: problem };
   try {
     return await dbAs(member, async (tx) => {
       const runId = await orchestrator.start(tx, {

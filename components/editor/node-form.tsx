@@ -6,11 +6,15 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { Connector, Data, Field, NodeDefinition } from "@/lib/workflow/node";
+import type { Connection } from "@/lib/connections/types";
+import type { Data, Field, NodeDefinition } from "@/lib/workflow/node";
 import type { Issue } from "@/lib/workflow/validate";
 import { CasesInput, ListInput, PairsInput } from "./node-form-rows";
 
-export type ConnectionOption = { id: string; name: string; connector: Connector };
+export type ConnectionOption = Pick<Connection, "id" | "connector" | "name" | "account" | "status">;
+const NO_ACCOUNT = "none"; // the list cannot hold an empty value
+const optionLabel = ({ connector, name, account, status }: ConnectionOption) =>
+  `${connector === "http" ? name : (account ?? name)}${status === "connected" ? "" : " (needs reconnecting)"}`;
 type NodeFormProps = { definition: NodeDefinition; config: Data; issues: Issue[]; connections: ConnectionOption[]; onChange: (config: Data, key: string) => void };
 
 const text = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value) : "");
@@ -50,8 +54,13 @@ function FieldControl({ field, value, error, connections, onChange }: FieldContr
     case "select":
       return <Choice {...wrap} value={text(value)} options={field.options} onChange={onChange} />;
     case "connection": {
-      const options = connections.filter((c) => c.connector === field.connector).map((c) => ({ value: c.id, label: c.name }));
-      if (options.length) return <Choice {...wrap} value={text(value)} options={options} onChange={onChange} />;
+      const chosen = text(value);
+      const options = connections.filter((c) => c.connector === field.connector).map((c) => ({ value: c.id, label: optionLabel(c) }));
+      const removed = chosen !== "" && !options.some((o) => o.value === chosen);
+      if (options.length || removed) {
+        if (optional || !options.length) options.unshift({ value: NO_ACCOUNT, label: "No account" });
+        return <Choice {...wrap} error={removed ? "This account was removed. Choose another one." : error} value={removed ? "" : chosen || (optional ? NO_ACCOUNT : "")} options={options} onChange={(v) => onChange(v === NO_ACCOUNT ? "" : v)} />;
+      }
       return (
         <div className="space-y-1.5 text-sm">
           <p className="font-medium">{label}{optional && <span className="ml-1 font-normal text-muted-foreground">(optional)</span>}</p>

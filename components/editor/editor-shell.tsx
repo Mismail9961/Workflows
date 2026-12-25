@@ -13,6 +13,7 @@ import { nameOf, validateGraph } from "@/lib/workflow/validate";
 import { Canvas, FIT, type Selection } from "./canvas";
 import { CheckModal } from "./check-modal";
 import { NODE_ICONS } from "./node-icons";
+import type { ConnectionOption } from "./node-form";
 import { PanelHost } from "./panel-host";
 import { RunBar } from "./run-bar";
 import { RunModal } from "./run-modal";
@@ -22,7 +23,7 @@ import { useEditor } from "./use-editor";
 import { useShortcuts } from "./use-shortcuts";
 import { useTestRun } from "./use-test-run";
 
-type EditorProps = { id: string; draft: { graph: Graph; revision: number } };
+type EditorProps = { id: string; draft: { graph: Graph; revision: number }; connections: ConnectionOption[] };
 const STEP_OPTIONS = NODE_DEFINITIONS.map((n) => ({ id: n.type, label: n.name, description: n.description, icon: NODE_ICONS[n.type]! }));
 const NONE: Selection = { nodes: [], edges: [] };
 
@@ -30,7 +31,7 @@ export default function EditorShell(props: EditorProps) {
   return <ReactFlowProvider><Editor {...props} /></ReactFlowProvider>;
 }
 
-function Editor({ id, draft }: EditorProps) {
+function Editor({ id, draft, connections }: EditorProps) {
   const editor = useEditor(id, draft);
   const { graph, change } = editor;
   const flow = useReactFlow();
@@ -95,7 +96,7 @@ function Editor({ id, draft }: EditorProps) {
         <Canvas graph={graph} issues={issues} states={{ ...states, ...test.states }} selection={selection} onSelect={setPicked} onOpen={open} onChange={change} />
         <PanelHost inline title="Step settings" open={panel === "settings" && !!node} onOpenChange={close}>
           {node && (
-            <StepPanel key={`${node.id}:${node.type}`} graph={graph} node={node} issues={issues} onChange={change} onDuplicate={copy} onDelete={remove} test={test}
+            <StepPanel key={`${node.id}:${node.type}`} graph={graph} node={node} issues={issues} connections={connections} onChange={change} onDuplicate={copy} onDelete={remove} test={test}
               onTested={(ok) => setTests((all) => ({ ...all, [node.id]: { config: node.config, ok } }))} />
           )}
         </PanelHost>
