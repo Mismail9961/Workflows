@@ -67,7 +67,7 @@ function send(request: HttpRequest, options: Options, signal: AbortSignal): Prom
       reject(new StepError(signal.aborted ? "The web service took too long to answer." : "Could not reach the web service.", true));
     };
     const client = url.protocol === "https:" ? https : http;
-    const headers = { "User-Agent": "Automate", ...request.headers, "Accept-Encoding": "identity" };
+    const headers = { "User-Agent": "Orqly", ...request.headers, "Accept-Encoding": "identity" };
     const outgoing = client.request(url, { method: request.method, headers, lookup, signal, agent: false }, (incoming) => {
       const chunks: Buffer[] = [];
       let size = 0;

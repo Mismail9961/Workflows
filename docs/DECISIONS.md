@@ -13,7 +13,7 @@
 - **Design tokens live in `design-system/tokens.json`.** `pnpm tokens` generates `tokens.css`; the Tailwind preset reads the JSON. `tokens.test.ts` checks contrast in both themes.
 - **Platform components are presentational** (`components/platform`), with no data, until their steps.
 - **Added UI dependencies:** Radix tabs, tooltip, checkbox, switch, select, avatar, toast, and `cmdk`.
-- **Product name "Automate"** is a placeholder, set in `components/layout/brand.tsx`.
+- **The product is called Orqly,** set in `components/layout/brand.tsx`.
 - **Phone navigation is a bottom tab bar** (4 tabs + "More" sheet). The hamburger menu was removed.
 - **The editor is a full-screen route outside the app shell** (`/editor/[id]`), lazy-loaded. Until step 5 the canvas is a static preview (no React Flow). Side panels become bottom sheets below 1024px.
 - **Modal and drawer close buttons have no tooltip**, because a tooltip opened by autofocus swallowed the first Escape press.
@@ -148,3 +148,6 @@
 - **The API keys tab was removed.** It was a mock-up and is not in the MVP list.
 - **The goal from the welcome page waits in the browser tab** and only fills the builder's box; the person still presses Send.
 - **Search loads automations, the last 20 runs and templates when it opens** and filters them in the browser.
+- **The package and Docker names stay `automation-platform`** after the rename, because the local database volume is tied to them.
+- **Privacy, Terms and Security describe only what the code does.** Change them when storage, cookies, AI providers or permissions
+  change. The operator's legal name and governing law are left out until known, and a lawyer should check them before launch.

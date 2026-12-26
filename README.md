@@ -1,4 +1,6 @@
-# Automation platform (MVP)
+# Orqly
+
+An AI automation platform (MVP): describe a task, check the steps, then publish it.
 
 Requires Node 22.18+, pnpm 10 and Docker.
 
@@ -46,3 +48,5 @@ An `Idempotency-Key` header stops the same event from running twice. On your own
 Status: step 11 of 11. Accounts, workspaces, roles, automations, the editor, test runs, run history, approvals, the
 AI builder, connections, publishing, budgets, alerts and suggested fixes and templates are real.
 Alert emails are printed by the worker until an email service is set up.
+
+The Contact page shows `CONTACT_EMAIL` from `.env`. It is read when the site is built, so build again after changing it.

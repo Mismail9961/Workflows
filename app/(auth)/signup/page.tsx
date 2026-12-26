@@ -26,6 +26,10 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         ]}
       />
       <p className="text-sm text-muted-foreground">
+        By creating an account you agree to the <Link href="/terms" className="text-foreground underline underline-offset-4">Terms</Link> and
+        have read the <Link href="/privacy" className="text-foreground underline underline-offset-4">Privacy policy</Link>.
+      </p>
+      <p className="text-sm text-muted-foreground">
         Already have an account? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-medium text-foreground underline underline-offset-4">Log in</Link>
       </p>
     </>
