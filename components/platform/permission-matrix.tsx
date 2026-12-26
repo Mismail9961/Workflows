@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 
 export type MatrixRow = { permission: string; roles: Record<string, boolean> };
 
-/** Read-only view of what each role can do. TODO(step 3): editing for custom roles. */
+/** Read-only view of what each role can do. */
 export function PermissionMatrix({ roles, rows }: { roles: string[]; rows: MatrixRow[] }) {
   return (
     <Table aria-label="Permissions by role">

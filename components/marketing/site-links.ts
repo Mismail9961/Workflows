@@ -6,11 +6,12 @@ export const FOOTER_COLUMNS: { title: string; links: [label: string, href: strin
   { title: "Product", links: [["How it works", "/#how"], ["Features", "/#features"], ["Pricing", "/#pricing"], ["FAQ", "/#faq"]] },
   { title: "Start", links: [["Sign up", "/signup"], ["Log in", "/login"], ["Templates", "/templates"]] },
   { title: "Company", links: [["About", "/about"], ["Contact", "/contact"]] },
+  { title: "Legal", links: [["Privacy", "/privacy"], ["Terms", "/terms"], ["Security", "/security"]] },
 ];
 
 /** The ids are those of real templates. */
 export const FOOTER_TEMPLATES = [
-  { title: "Daily email digest", text: "Summarise new items and email them every morning.", href: "/templates/digest" },
-  { title: "Alert to Slack", text: "Post to a channel when something happens.", href: "/templates/alert" },
-  { title: "Approve before sending", text: "Ask a person to say yes before an email goes out.", href: "/templates/approve" },
+  { title: "Scheduled report", text: "Fetch data every morning, summarise it and email the report.", href: "/templates/scheduled-report" },
+  { title: "Sort new emails", text: "Classify an incoming email, log it in a sheet and tell Slack.", href: "/templates/email-triage" },
+  { title: "Approved support replies", text: "Draft a reply and send it only after a person approves.", href: "/templates/support-reply" },
 ];

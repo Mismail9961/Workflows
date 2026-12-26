@@ -3,7 +3,6 @@ import { OnboardingSteps } from "@/components/auth/onboarding-steps";
 import { Brand } from "@/components/layout/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
-// TODO(step 3): require a signed-in user without a workspace.
 export default function OnboardingLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">

@@ -1,4 +1,5 @@
-import { loadEnv, requireEnv } from "@/lib/db/env";
+import { loadEnv } from "@/lib/db/env";
+import { requireEnv } from "@/lib/env";
 
 export const TEST_DATABASE = "automation_test";
 

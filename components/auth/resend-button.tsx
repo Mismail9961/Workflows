@@ -1,18 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { resendConfirmation } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { useAction } from "@/components/ui/use-action";
 
-/** TODO(step 3): call the real resend endpoint. */
 export function ResendButton() {
-  const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
+  const { pending, result, run } = useAction();
   return (
     <div className="space-y-2">
-      <Button variant="outline" className="w-full" loading={loading} onClick={() => { setLoading(true); setTimeout(() => { setLoading(false); setSent(true); }, 600); }}>
-        Resend email
-      </Button>
-      {sent && <p role="status" className="text-sm text-muted-foreground">A new email is on its way.</p>}
+      <Button variant="outline" className="w-full" loading={pending} onClick={() => run(resendConfirmation)}>Resend email</Button>
+      {result.error && <p role="alert" className="text-sm text-danger">{result.error}</p>}
+      {result.notice && <p role="status" className="text-sm text-muted-foreground">{result.notice}</p>}
     </div>
   );
 }

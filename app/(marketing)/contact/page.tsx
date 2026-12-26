@@ -7,8 +7,8 @@ import { ArrowButton } from "@/components/ui/arrow-button";
 export const metadata: Metadata = { title: "Contact", description: `How to reach ${APP_NAME}.` };
 
 const TOPICS = [
-  { title: "A question or idea", text: "Tell us which task you would like to automate and which apps you use for it." },
-  { title: "Your data", text: "Ask what we have about you, or for it to be corrected or deleted." },
+  { title: "Help with an automation", text: "Tell us its name, what you expected and what happened. The page of the failed run shows the error." },
+  { title: "Your data", text: "Ask for a copy of your data, a correction, or for your account to be deleted. Write from the address you signed up with." },
   { title: "A security problem", text: "Describe how to repeat it, and please give us time to fix it before you share it with others." },
 ];
 
@@ -33,7 +33,7 @@ export default function ContactPage() {
         </ul>
         <div className="flex flex-col gap-3 px-6 py-10 sm:flex-row md:px-10">
           <ArrowButton href="/#faq">Read common questions</ArrowButton>
-          <ArrowButton href="/about" variant="outline">About us</ArrowButton>
+          <ArrowButton href="/security" variant="outline">How we protect data</ArrowButton>
         </div>
       </Column>
     </>

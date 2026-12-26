@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { WelcomeForm } from "@/components/auth/welcome-form";
+import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "What do you want to automate?" };
 
-export default function Page() {
+export default async function Page() {
+  await requireUser();
   return (
     <div className="space-y-8">
       <div className="space-y-2">

@@ -14,6 +14,11 @@ PostgreSQL, plain SQL. Each migration is the schema definition for its domain.
 | `008_managed_cloud` | managed_worker_pools, workspace_execution_policies, workflow_resource_profiles, execution_placements | versions, runs |
 | `009_billing` | usage_events, workspace_budgets, automation_budgets, credit_ledger, resource_reservations | workflows, runs |
 | `010_operations` | notifications, audit_logs, data_retention_policies | users |
+| `011_accounts` | user_sessions, auth_tokens, auth_attempts (per person, not per workspace) | users |
+| `012_runs` | no new tables: columns and `claim_job()` for the worker | runs, jobs |
+| `013_ai` to `015_publishing` | no new tables: columns and functions for AI, connections and publishing | sessions, connections, triggers |
+| `016_budgets_alerts` | notification_preferences, fix_suggestions | budgets, notifications, runs |
+| `017_retention` | no new tables: `delete_old_run_data()` for the worker | runs, retention policies |
 
 `seed/` holds the default roles, the step and app catalogs, and six templates.
 

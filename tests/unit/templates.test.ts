@@ -1,20 +1,40 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readTemplates } from "@/lib/db/seed";
+import { graphSchema } from "@/lib/workflow/graph";
+import { findNode } from "@/lib/workflow/registry";
+import { runStep } from "@/lib/workflow/run-step";
+import { startData } from "@/lib/workflow/sample";
+import { buildData, type StepOutput } from "@/lib/workflow/template";
+import { validateGraph } from "@/lib/workflow/validate";
 
-const catalog = readFileSync("db/seed/002_catalog.sql", "utf8");
-type Graph = { trigger: { nodeId: string }; nodes: { id: string; type: string }[]; edges: { source: string; target: string }[] };
+// What a person fills in after copying a template. Anything else missing is a mistake in the template.
+const TO_FILL_IN = ["connectionId", "spreadsheetId", "channel", "to", "url"];
 
 describe("starter templates", () => {
   const templates = readTemplates();
 
   it("has six", () => expect(templates).toHaveLength(6));
 
-  it.each(templates)("$slug only uses known steps and connects them", (template) => {
-    const graph = template.graph as unknown as Graph;
-    const ids = new Set(graph.nodes.map((n) => n.id));
-    expect(ids.has(graph.trigger.nodeId)).toBe(true);
-    for (const node of graph.nodes) expect(catalog).toContain(`('${node.type}', 1,`);
-    for (const edge of graph.edges) expect(ids.has(edge.source) && ids.has(edge.target)).toBe(true);
+  it.each(templates)("$slug is complete, apart from accounts and places to send to", (template) => {
+    const issues = validateGraph(graphSchema.parse(template.graph));
+    expect(issues.filter((i) => !TO_FILL_IN.includes(i.field ?? ""))).toEqual([]);
+  });
+
+  it.each(templates)("$slug names the accounts it needs", (template) => {
+    const used = graphSchema.parse(template.graph).nodes.map((n) => findNode(n.type, 1)!.connector).filter(Boolean);
+    expect([...new Set(used)].sort()).toEqual([...template.requiredConnections].sort());
+  });
+
+  it.each(templates)("$slug only uses data that earlier steps produce", async (template) => {
+    const graph = graphSchema.parse(template.graph);
+    const earlier: StepOutput[] = [];
+    const sent = { status: 200, body: { ok: true, id: "1" } };
+    for (const node of graph.nodes) {
+      for (const field of TO_FILL_IN) if (node.config[field] === "") node.config[field] = field === "to" ? "me@example.com" : field === "url" ? "https://api.example.com/x" : "sample-value";
+      const data = earlier.length ? buildData(earlier) : startData(node);
+      const result = await runStep(node, "live", { data, http: async () => sent, ai: async () => "text", authHeaders: async () => ({}) });
+      earlier.push({ nodeId: node.id, output: result.kind === "done" ? result.output : {} });
+    }
+    expect(earlier).toHaveLength(graph.nodes.length);
   });
 });

@@ -73,9 +73,14 @@ describe("data rules", () => {
   });
 
   it("finds a webhook by its secret token without a signed-in user", async () => {
-    const [hit] = await app`select * from find_webhook(${`hook-${a.workspaceId}`})`;
-    expect(hit!.workspace_id).toBe(a.workspaceId);
-    expect(await app`select * from find_webhook('nope')`).toHaveLength(0);
+    const send = async (token: string) => (await app`select receive_webhook(${token}, '{}', null) as result`)[0]!.result;
+    expect(await send(`hook-${a.workspaceId}`)).toBe("unknown"); // the automation is not live
+    await admin`update workflows set active_version_id = ${a.versionId}, status = 'active' where id = ${a.workflowId}`;
+    expect(await send(`hook-${a.workspaceId}`)).toBe("received");
+    expect(await send("nope")).toBe("unknown");
+    expect(await admin`select workspace_id from incoming_events where pending`).toEqual([{ workspace_id: a.workspaceId }]);
+    await admin`delete from incoming_events where pending`;
+    await admin`update workflows set status = 'draft' where id = ${a.workflowId}`;
   });
 });
 

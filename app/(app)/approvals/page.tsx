@@ -1,15 +1,19 @@
+import { CircleCheckBig } from "lucide-react";
 import type { Metadata } from "next";
-import { ApprovalList, type ApprovalState } from "@/components/approvals/approval-list";
+import { ApprovalList } from "@/components/approvals/approval-list";
 import { PageShell } from "@/components/layout/page-shell";
+import { EmptyState } from "@/components/ui/empty-state";
+import { requirePageAccess } from "@/lib/auth/session";
+import { listApprovals } from "@/lib/runs/approvals";
 
 export const metadata: Metadata = { title: "Approvals" };
-const STATES: ApprovalState[] = ["data", "empty", "loading", "error"];
 
-export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
-  const { state } = await searchParams;
+export default async function ApprovalsPage() {
+  const items = await listApprovals(await requirePageAccess("run.view"));
   return (
     <PageShell title="Approvals" description="Requests waiting for a person to decide.">
-      <ApprovalList state={STATES.find((s) => s === state) ?? "empty"} />
+      {items.length > 0 ? <ApprovalList items={items} />
+        : <EmptyState icon={CircleCheckBig} title="Nothing to approve" description="When an automation needs a person to say yes, it will show up here." action={{ href: "/automations", label: "View automations" }} />}
     </PageShell>
   );
 }

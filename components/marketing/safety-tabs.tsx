@@ -47,7 +47,7 @@ export function SafetyTabs() {
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-7">
+            <pre tabIndex={0} aria-label="Example" className="overflow-x-auto p-5 font-mono text-[13px] leading-7">
               {LOG.map(([line, kind], i) => (
                 <div key={line} className="flex gap-5">
                   <span aria-hidden className="w-4 select-none text-right text-muted-foreground/60">{i + 1}</span>

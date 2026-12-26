@@ -15,9 +15,9 @@ const BELIEFS = [
 ];
 
 const NOW = [
-  ["What you can see", "A preview of the app with sample data. Accounts are not open yet."],
-  ["What is coming", "Building with AI, a visual editor, tests, approvals and budgets, with Gmail, Google Sheets and Slack."],
-  ["Still early", "Some things will change as we learn what people need."],
+  ["Works today", "Building with AI, a visual editor, tests, schedules, webhooks, approvals, budgets and alerts."],
+  ["Connects to", "Gmail, Google Sheets, Slack and services that use an API key."],
+  ["Still early", "This is a preview. It is free, and some things will change as we learn what people need."],
 ];
 
 export default function AboutPage() {

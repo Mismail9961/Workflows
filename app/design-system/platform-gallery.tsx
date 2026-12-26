@@ -57,7 +57,7 @@ export function PlatformGallery() {
         <DiffViewer lines={[{ kind: "same", text: "timeout: 10s" }, { kind: "remove", text: "retries: 0" }, { kind: "add", text: "retries: 3" }]} />
       </Section>
       <Section title="Budgets, connections, templates, roles">
-        <div className="max-w-md space-y-4"><BudgetMeter label="Workspace budget" used={42} limit={100} /><BudgetMeter label="Weekly report" used={85} limit={100} /><BudgetMeter label="Invoice sync" used={100} limit={100} /></div>
+        <div className="max-w-md space-y-4"><BudgetMeter label="Workspace budget" used={42_000_000} limit={100_000_000} /><BudgetMeter label="Weekly report" used={85_000_000} limit={100_000_000} /><BudgetMeter label="Invoice sync" used={100_000_000} limit={100_000_000} /></div>
         <div className="grid gap-3 md:grid-cols-2">
           <ConnectionCard icon={MessageSquare} name="Slack" account="acme.slack.com" status="connected" />
           <ConnectionCard icon={Mail} name="Gmail" status="needs-reconnect" />

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { WorkspaceForm } from "@/components/auth/workspace-form";
+import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Create your workspace" };
 
-export default function Page() {
+export default async function Page() {
+  await requireUser();
   return (
     <div className="space-y-8">
       <div className="space-y-2">

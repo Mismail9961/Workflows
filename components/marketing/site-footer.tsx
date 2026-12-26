@@ -31,9 +31,9 @@ export function SiteFooter() {
             </ul>
           </nav>
         </div>
-        <div className="grid grid-cols-2 border-b md:grid-cols-3">
+        <div className="grid grid-cols-2 border-b md:grid-cols-4">
           {FOOTER_COLUMNS.map((c) => (
-            <nav key={c.title} aria-label={c.title} className="border-border px-6 py-8 max-md:first:border-r max-md:last:col-span-2 max-md:last:border-t md:px-8 md:py-10 md:[&:not(:last-child)]:border-r">
+            <nav key={c.title} aria-label={c.title} className="border-border px-6 py-8 max-md:odd:border-r max-md:[&:nth-child(n+3)]:border-t md:px-8 md:py-10 md:[&:not(:last-child)]:border-r">
               <p className="mb-3 text-sm font-medium">{c.title}</p>
               <ul>
                 {c.links.map(([label, href]) => (
