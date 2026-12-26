@@ -7,7 +7,7 @@
 | `duration-slow` | 320ms | Meters, large layout changes |
 | `ease-standard` (default) | `cubic-bezier(0.2, 0, 0, 1)` | Everything |
 
-Rules: animate only color, opacity, shadow and transform. No bounce. Looping is limited to the loading skeleton/spinner, the "running" dot, and marketing-only decorations: the "works with" strip (`animate-marquee`), the dashed connector lines in example automations (`animate-flow`), and the hero background (`animate-trace`).
+Rules: animate only color, opacity, shadow and transform. No bounce. Looping is limited to the loading skeleton/spinner, the "running" dot, and marketing-only decorations: the "works with" strip (`animate-marquee`), the dashed connector lines in example automations (`animate-flow`), the hero background and the footer name (`animate-trace`).
 
 | Animation | Use |
 |---|---|
@@ -15,7 +15,7 @@ Rules: animate only color, opacity, shadow and transform. No bounce. Looping is 
 | `animate-grow` | Meters and budget bars filling from the left. |
 | `animate-flow` | Dashed line between steps in example automations. |
 | `animate-marquee` | The landing page "works with" strip. Duplicate content is `aria-hidden`. |
-| `animate-trace` | Hero only: light running along the lines between step boxes. Needs `pathLength="100"` and `strokeDasharray="14 200"`. Hidden under reduced motion. |
+| `animate-trace` | Marketing only: light running along the lines between step boxes, and through the footer name. Needs `pathLength="100"` and `strokeDasharray="14 200"`. Hidden under reduced motion. |
 | `hover-lift` (utility) | Clickable cards rise 3px and gain `shadow-lg`. |
 | Plane lift (landing layers) | The hovered layer rises 14px and turns accent. Decorative only. |
 
