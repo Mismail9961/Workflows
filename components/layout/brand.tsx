@@ -1,7 +1,7 @@
 import { Workflow } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const APP_NAME = "Automate";
+export const APP_NAME = "Orqly";
 
 /** Logo mark and name. `inverse` is for dark surfaces such as the sidebar. */
 export function Brand({ inverse = false }: { inverse?: boolean }) {
